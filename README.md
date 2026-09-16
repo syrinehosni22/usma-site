@@ -1,0 +1,87 @@
+# USMA Clone — React + Node/Express
+
+Reproduction fidèle (frontend) du site https://usmamedic-i3vt4ccy.manus.space/ (USMA — Union des
+Services Médicaux et d'Assistance), construite en React (Vite) pour le client et Node/Express
+pour le serveur.
+
+## Contenu reproduit
+
+- Header / navigation ("Qui sommes-nous", "Nos services", "Nos valeurs", "Actualités", "Contact")
+- Hero "Se soigner en Tunisie" avec badges et CTA
+- Section "Qui sommes-nous" (histoire, fondateur M. Fethi Bourguiba, points clés)
+- 6 prestations (Assistance administrative, Accueil & transfert, Hébergement, Transport médical,
+  Accompagnement médical, Suivi post-opératoire)
+- Bandeau "Pourquoi choisir USMA" + statistiques (20+, 10K+, 100%)
+- 3 valeurs fondamentales (Qualité des soins, Sécurité garantie, Respect & compassion)
+- Bandeau "Notre engagement envers vous" + statistiques répétées
+- Section partenariats Afrique (Ghana, Cameroun, carte des pays partenaires, statistiques réseau)
+- Spécialités médicales avec onglets (Chirurgie / Médecine / Esthétique / Biologie)
+- Formulaire de contact fonctionnel (POST vers `/api/contact`) + carte Google Maps intégrée
+- Footer avec liens et coordonnées
+
+**Note sur les images** : les photos (médecins, cliniques, équipes) sont des images libres de
+droit (Unsplash) utilisées comme substituts, car je n'ai pas eu accès aux fichiers originaux du
+site (photos et infographies propriétaires USMA). Remplacez les URLs dans les composants
+`Hero.jsx`, `About.jsx` et `Africa.jsx` par vos propres visuels si besoin.
+
+## Stack
+
+- **Client** : React 18 + Vite + Tailwind CSS
+- **Serveur** : Node.js + Express (sert le build du client + une route API `/api/contact`, stockage
+  en mémoire — pas de base de données dans cette version)
+
+## Installation
+
+```bash
+# à la racine du projet
+npm run install:all
+```
+
+Ou manuellement :
+
+```bash
+cd client && npm install
+cd ../server && npm install
+```
+
+## Développement
+
+Dans deux terminaux séparés :
+
+```bash
+# terminal 1 — API Express sur le port 4000
+cd server && npm run dev
+
+# terminal 2 — client React sur le port 5173 (proxy /api vers le port 4000)
+cd client && npm run dev
+```
+
+Ouvrez http://localhost:5173
+
+## Build & production
+
+```bash
+# depuis la racine
+npm run build      # build du client dans client/dist
+cd server && npm start   # sert le site sur http://localhost:4000
+```
+
+## Structure
+
+```
+usma-clone/
+├── client/               # App React (Vite + Tailwind)
+│   └── src/
+│       ├── components/   # Navbar, Hero, About, Services, WhyChooseUs,
+│       │                 # Values, Africa, Specialties, Contact, Footer
+│       ├── App.jsx
+│       └── main.jsx
+└── server/                # API Express + service du build client
+    └── index.js
+```
+
+## Important
+
+Ce projet a été généré sans accès réseau npm dans l'environnement de génération : les
+`node_modules` ne sont pas installés. Lancez `npm run install:all` en premier sur votre machine
+avant tout `dev`/`build`.

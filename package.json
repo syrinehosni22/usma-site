@@ -1,0 +1,13 @@
+{
+  "name": "usma-clone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Clone du site USMA (Union des Services Medicaux et d'Assistance) - React + Vite (client) + Node/Express (server)",
+  "scripts": {
+    "install:all": "npm install --prefix client && npm install --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "dev:server": "npm run dev --prefix server",
+    "build": "npm run build --prefix client",
+    "start": "npm run build && npm start --prefix server"
+  }
+}

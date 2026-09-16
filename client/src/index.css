@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  color: #1a1a2e;
+}
+
+.section-title-underline {
+  display: inline-block;
+  width: 60px;
+  height: 4px;
+  background: #E02F52;
+  border-radius: 2px;
+  margin: 10px auto 0;
+}
+
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #33415c;
+}
+
+.check-item::before {
+  content: '✓';
+  color: #E02F52;
+  font-weight: 700;
+}
