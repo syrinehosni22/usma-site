@@ -16,6 +16,8 @@ pour le serveur.
 - Bandeau "Notre engagement envers vous" + statistiques répétées
 - Section partenariats Afrique (Ghana, Cameroun, carte des pays partenaires, statistiques réseau)
 - Spécialités médicales avec onglets (Chirurgie / Médecine / Esthétique / Biologie)
+- **Formulaire de demande de devis** (POST vers `/api/devis`, envoi par email) + envoi alternatif pré-rempli via WhatsApp
+- **Bouton WhatsApp flottant** (+216 25 423 800) avec bulle d'invitation
 - Formulaire de contact fonctionnel (POST vers `/api/contact`) + carte Google Maps intégrée
 - Footer avec liens et coordonnées
 
@@ -24,9 +26,16 @@ droit (Unsplash) utilisées comme substituts, car je n'ai pas eu accès aux fich
 site (photos et infographies propriétaires USMA). Remplacez les URLs dans les composants
 `Hero.jsx`, `About.jsx` et `Africa.jsx` par vos propres visuels si besoin.
 
+## Personnalisation rapide
+
+- Coordonnées (téléphone, numéro WhatsApp, email, adresse) : `client/src/lib/config.js`
+- Liens des réseaux sociaux : tableau `socials` dans `client/src/components/Footer.jsx`
+- Couleurs (alignées sur le logo) : `client/tailwind.config.js`
+- Logo : `client/public/logo-usma.png` (favicon : `favicon.png`, `apple-touch-icon.png`)
+
 ## Stack
 
-- **Client** : React 18 + Vite + Tailwind CSS
+- **Client** : React 18 + Vite + Tailwind CSS + icônes lucide-react
 - **Serveur** : Node.js + Express (sert le build du client + une route API `/api/contact`, stockage
   en mémoire — pas de base de données dans cette version)
 

@@ -1,8 +1,10 @@
+import { BadgeCheck, ShieldCheck, HeartHandshake, Check } from 'lucide-react'
+import SectionHeader from './SectionHeader.jsx'
+
 const values = [
   {
-    icon: '⭐',
-    bg: 'blue',
-    title: 'Qualité des Soins',
+    icon: BadgeCheck,
+    title: 'Qualité des soins',
     desc: 'Excellence médicale à chaque étape de votre parcours',
     items: [
       'Technologies médicales de pointe',
@@ -12,21 +14,20 @@ const values = [
     ]
   },
   {
-    icon: '🛡️',
-    bg: 'red',
-    title: 'Sécurité Garantie',
+    icon: ShieldCheck,
+    title: 'Sécurité garantie',
     desc: 'Votre bien-être est notre priorité absolue',
     items: [
       'Protocoles rigoureux et normalisés',
       'Suivi médical constant',
       'Environnement sécurisé et stérile',
       'Assurance et couverture complète'
-    ]
+    ],
+    featured: true
   },
   {
-    icon: '❤️',
-    bg: 'blue',
-    title: 'Respect & Compassion',
+    icon: HeartHandshake,
+    title: 'Respect & compassion',
     desc: 'Chaque patient est unique et mérite une attention particulière',
     items: [
       'Écoute bienveillante',
@@ -38,40 +39,48 @@ const values = [
 ]
 
 const bottomStats = [
-  { value: '20+', label: "Années d'Excellence", sub: 'Depuis la fondation par M. Fethi Bourguiba' },
-  { value: '10K+', label: 'Patients Satisfaits', sub: 'Témoignages de confiance et de gratitude' },
-  { value: '100%', label: 'Taux de Satisfaction', sub: 'Engagement de qualité et de service' }
+  { value: '20+', label: "Années d'excellence", sub: 'Depuis la fondation par M. Fethi Bourguiba' },
+  { value: '10K+', label: 'Patients satisfaits', sub: 'Témoignages de confiance et de gratitude' },
+  { value: '100%', label: 'Taux de satisfaction', sub: 'Engagement de qualité et de service' }
 ]
 
 export default function Values() {
   return (
-    <section id="values" className="bg-gray-50 py-20 mt-16">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="text-center max-w-2xl mx-auto">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-navy">Nos Valeurs Fondamentales</h2>
-          <div className="section-title-underline" />
-          <p className="mt-4 text-gray-600">
-            Chez USMA, nous plaçons l'humain au cœur de notre mission. Notre engagement repose sur
-            trois piliers fondamentaux qui guident chacune de nos actions.
-          </p>
-        </div>
+    <section id="values" className="bg-gradient-to-b from-white to-sky-soft/60 pb-24">
+      <div className="container-x">
+        <SectionHeader eyebrow="Nos valeurs" title="Nos valeurs fondamentales">
+          Chez USMA, nous plaçons l'humain au cœur de notre mission. Notre engagement repose sur
+          trois piliers fondamentaux qui guident chacune de nos actions.
+        </SectionHeader>
 
-        <div className="mt-12 grid sm:grid-cols-3 gap-6">
-          {values.map((v) => (
+        <div className="mt-14 grid gap-6 lg:grid-cols-3">
+          {values.map(({ icon: Icon, title, desc, items, featured }) => (
             <div
-              key={v.title}
-              className={`rounded-2xl p-6 ${
-                v.bg === 'blue'
-                  ? 'bg-gradient-to-br from-blue-50 to-blue-100/60'
-                  : 'bg-gradient-to-br from-rose-50 to-rose-100/60'
+              key={title}
+              className={`reveal relative rounded-3xl p-8 transition-all duration-300 hover:-translate-y-1.5 ${
+                featured
+                  ? 'bg-navy text-white shadow-card lg:-mt-4 lg:mb-4'
+                  : 'border border-slate-100 bg-white shadow-sm hover:shadow-card'
               }`}
             >
-              <div className="text-3xl">{v.icon}</div>
-              <h3 className="mt-4 font-extrabold text-navy text-lg">{v.title}</h3>
-              <p className="mt-2 text-sm font-semibold text-gray-700">{v.desc}</p>
-              <ul className="mt-4 space-y-2">
-                {v.items.map((it) => (
-                  <li key={it} className="check-item">
+              <div
+                className={`icon-tile h-14 w-14 ${
+                  featured ? 'bg-accent text-white' : 'bg-sky-soft text-brand'
+                }`}
+              >
+                <Icon className="h-7 w-7" strokeWidth={1.8} />
+              </div>
+              <h3 className={`mt-6 text-xl font-bold ${featured ? 'text-white' : 'text-navy'}`}>
+                {title}
+              </h3>
+              <p className={`mt-2 text-sm ${featured ? 'text-white/75' : 'text-slate-600'}`}>{desc}</p>
+              <ul className="mt-6 space-y-3">
+                {items.map((it) => (
+                  <li
+                    key={it}
+                    className={`flex items-center gap-3 text-sm ${featured ? 'text-white/90' : 'text-slate-700'}`}
+                  >
+                    <Check className={`h-4 w-4 shrink-0 ${featured ? 'text-sky' : 'text-accent'}`} strokeWidth={3} />
                     {it}
                   </li>
                 ))}
@@ -80,26 +89,29 @@ export default function Values() {
           ))}
         </div>
 
-        <div className="mt-10 bg-gradient-to-br from-navy to-navy-light rounded-2xl px-6 sm:px-12 py-10 text-center">
-          <h3 className="text-xl sm:text-2xl font-extrabold text-white">
-            Notre Engagement Envers Vous
-          </h3>
-          <p className="mt-4 max-w-2xl mx-auto text-white/90 leading-relaxed">
+        <div className="reveal mt-16 grid overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm sm:grid-cols-3">
+          {bottomStats.map((s, i) => (
+            <div
+              key={s.label}
+              className={`p-8 text-center ${i > 0 ? 'border-t border-slate-100 sm:border-l sm:border-t-0' : ''}`}
+            >
+              <p className="bg-gradient-to-r from-navy to-brand bg-clip-text text-5xl font-extrabold text-transparent">
+                {s.value}
+              </p>
+              <p className="mt-2 font-bold text-navy">{s.label}</p>
+              <p className="mt-1 text-sm text-slate-500">{s.sub}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="reveal mt-8 rounded-3xl bg-gradient-to-r from-navy to-brand px-8 py-10 text-center sm:px-14">
+          <h3 className="text-2xl font-extrabold text-white">Notre engagement envers vous</h3>
+          <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-white/85">
             Chaque geste, chaque décision, vise à assurer le{' '}
-            <span className="text-accent font-semibold">confort et la confiance</span> de ceux qui
+            <span className="font-semibold text-sky">confort et la confiance</span> de ceux qui
             nous choisissent. Votre santé est notre responsabilité, votre satisfaction est notre
             succès.
           </p>
-        </div>
-
-        <div className="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
-          {bottomStats.map((s) => (
-            <div key={s.label}>
-              <p className="text-4xl font-extrabold text-navy">{s.value}</p>
-              <p className="font-semibold text-gray-800 mt-1">{s.label}</p>
-              <p className="text-sm text-gray-500 mt-1">{s.sub}</p>
-            </div>
-          ))}
         </div>
       </div>
     </section>
