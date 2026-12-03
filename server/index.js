@@ -1,3 +1,6 @@
+// Charge les variables de server/.env (si le fichier existe) avant tout le reste
+require('dotenv').config({ path: require('path').join(__dirname, '.env'), quiet: true })
+
 const express = require('express')
 const cors = require('cors')
 const path = require('path')

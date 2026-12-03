@@ -38,6 +38,14 @@ Adresse : **`/admin`** (ex. `https://votre-site.com/admin`).
 
 ### Variables d'environnement du serveur
 
+Copiez `server/.env.example` en `server/.env` et remplissez les valeurs (le fichier `.env` est
+ignoré par Git et ne doit jamais être publié). Chez un hébergeur, renseignez plutôt ces variables
+dans ses réglages « Environment variables ».
+
+```bash
+cp server/.env.example server/.env
+```
+
 | Variable | Rôle |
 | --- | --- |
 | `ADMIN_PASSWORD` | **Obligatoire** pour activer `/admin` (choisissez un mot de passe long) |
