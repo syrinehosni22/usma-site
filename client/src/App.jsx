@@ -10,6 +10,7 @@ import QuoteForm from './components/QuoteForm.jsx'
 import Contact from './components/Contact.jsx'
 import Footer from './components/Footer.jsx'
 import WhatsAppButton from './components/WhatsAppButton.jsx'
+import ScrollProgress from './components/ScrollProgress.jsx'
 import useReveal from './lib/useReveal.js'
 
 function App() {
@@ -17,6 +18,7 @@ function App() {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-white">
+      <ScrollProgress />
       <Navbar />
       <main>
         <Hero />
@@ -29,7 +31,7 @@ function App() {
         <QuoteForm />
         <Contact />
       </main>
-      <div className="h-24" aria-hidden="true" />
+      
       <Footer />
       <WhatsAppButton />
     </div>

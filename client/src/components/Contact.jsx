@@ -37,8 +37,8 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" className="container-x py-24">
-      <SectionHeader eyebrow="Contact" title="Contactez-nous">
+    <section id="contact" className="container-x py-28 lg:py-36">
+      <SectionHeader eyebrow="Contact" title={<>Parlons de <span className="serif-accent text-brand">votre projet</span></>}>
         Pour toute demande d'information, prise de rendez-vous ou assistance, notre équipe est à
         votre écoute.
       </SectionHeader>
@@ -52,15 +52,15 @@ export default function Contact() {
                   <Icon className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{title}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">{title}</p>
                   {lines.map((l) => (
-                    <p key={l} className="font-semibold text-navy">{l}</p>
+                    <p key={l} className="font-medium text-ink">{l}</p>
                   ))}
                 </div>
               </>
             )
             const cls =
-              'group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-5 transition hover:shadow-card'
+              'group flex items-center gap-4 rounded-2xl border border-slate-200/70 bg-white p-5 transition-all duration-300 hover:translate-x-1 hover:border-brand/30 hover:shadow-soft'
             return href ? (
               <a key={title} href={href} className={cls}>{content}</a>
             ) : (
@@ -72,19 +72,19 @@ export default function Contact() {
             href={whatsappLink()}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-4 rounded-2xl bg-whatsapp p-5 text-white transition hover:brightness-95"
+            className="group flex items-center gap-4 rounded-2xl bg-whatsapp p-5 text-white transition-all duration-300 hover:translate-x-1 hover:shadow-[0_14px_34px_-12px_rgba(37,211,102,0.6)]"
           >
             <div className="icon-tile bg-white/20">
               <WhatsAppIcon className="h-6 w-6" />
             </div>
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-white/80">WhatsApp</p>
-              <p className="font-bold">Discutez avec nous maintenant</p>
+              <p className="font-medium">Discutez avec nous maintenant</p>
             </div>
           </a>
         </div>
 
-        <form onSubmit={handleSubmit} className="reveal rounded-3xl border border-slate-100 bg-slate-50/70 p-6 sm:p-8">
+        <form onSubmit={handleSubmit} className="reveal rounded-[1.75rem] border border-slate-200/70 bg-[#F7FAFD] p-6 sm:p-8" style={{ '--d': '120ms' }}>
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="c-name" className="label">Nom complet *</label>
@@ -115,7 +115,7 @@ export default function Contact() {
               </>
             ) : (
               <>
-                <Send className="h-4 w-4" /> Envoyer le message
+                Envoyer le message <Send className="btn-arrow h-4 w-4" />
               </>
             )}
           </button>
@@ -133,7 +133,7 @@ export default function Contact() {
         </form>
       </div>
 
-      <div className="reveal mt-10 h-96 overflow-hidden rounded-3xl shadow-card">
+      <div className="reveal mt-10 h-96 overflow-hidden rounded-[1.75rem] border border-slate-200/70 grayscale-[30%] transition duration-700 hover:grayscale-0">
         <iframe
           title="Localisation USMA"
           src="https://www.google.com/maps?q=Avenue%20Hedi%20Nouira%2C%20Ennasr%202%2C%20Ariana%2C%20Tunisie&output=embed"
