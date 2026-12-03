@@ -26,6 +26,30 @@ droit (Unsplash) utilisées comme substituts, car je n'ai pas eu accès aux fich
 site (photos et infographies propriétaires USMA). Remplacez les URLs dans les composants
 `Hero.jsx`, `About.jsx` et `Africa.jsx` par vos propres visuels si besoin.
 
+## Tableau de bord admin
+
+Adresse : **`/admin`** (ex. `https://votre-site.com/admin`).
+
+- Vue d'ensemble : nouveaux devis, messages non lus, devis sur 30 jours, taux de confirmation,
+  graphique des 14 derniers jours, interventions et pays les plus demandés, activité récente
+- Demandes de devis et messages : recherche, filtres par statut, export CSV (Excel)
+- Fiche détaillée : WhatsApp / email / appel en un clic, changement de statut, notes internes, suppression
+- Statuts devis : Nouveau → En cours → Devis envoyé → Confirmé / Annulé
+
+### Variables d'environnement du serveur
+
+| Variable | Rôle |
+| --- | --- |
+| `ADMIN_PASSWORD` | **Obligatoire** pour activer `/admin` (choisissez un mot de passe long) |
+| `ADMIN_SECRET` | Optionnel : clé de signature des sessions (sinon dérivée du mot de passe) |
+| `DATA_DIR` | Optionnel : dossier où sont enregistrées les demandes (défaut `server/data/`) |
+| `EMAIL_USER` / `EMAIL_PASSWORD` | Compte Gmail + mot de passe d'application pour les notifications |
+| `NOTIFY_EMAIL` | Optionnel : adresse qui reçoit les notifications (défaut usmaennasr@gmail.com) |
+
+Les demandes sont enregistrées dans `DATA_DIR/db.json` **avant** l'envoi de l'email : même si l'email
+échoue, rien n'est perdu. ⚠️ Sur un hébergement dont le disque est effacé à chaque redéploiement,
+faites pointer `DATA_DIR` vers un disque persistant. Pensez à sauvegarder ce fichier régulièrement.
+
 ## Personnalisation rapide
 
 - Coordonnées (téléphone, numéro WhatsApp, email, adresse) : `client/src/lib/config.js`
