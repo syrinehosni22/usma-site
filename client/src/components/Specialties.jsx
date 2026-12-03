@@ -1,4 +1,4 @@
-import { useState, useRef, useLayoutEffect } from 'react'
+import { useState } from 'react'
 import {
   Baby, Smile, SmilePlus, Bone, HeartPulse, Droplet, Activity, Venus, Brain, Eye, Ear,
   ShieldPlus, FlaskConical, Heart, Stethoscope, Dna, Wind, Accessibility, Bandage,
@@ -6,7 +6,6 @@ import {
   Pill, Wand2, ArrowRight
 } from 'lucide-react'
 import SectionHeader from './SectionHeader.jsx'
-import { spotlight } from '../lib/spotlight.js'
 
 const tabs = {
   Chirurgie: {
@@ -66,103 +65,77 @@ const tabOrder = Object.keys(tabs)
 
 export default function Specialties() {
   const [active, setActive] = useState('Chirurgie')
-  const btnRefs = useRef({})
-  const [pill, setPill] = useState({ left: 0, width: 0 })
-
-  // Indicateur glissant sous l'onglet actif
-  useLayoutEffect(() => {
-    const update = () => {
-      const el = btnRefs.current[active]
-      if (el) setPill({ left: el.offsetLeft, width: el.offsetWidth, top: el.offsetTop, height: el.offsetHeight })
-    }
-    update()
-    window.addEventListener('resize', update)
-    return () => window.removeEventListener('resize', update)
-  }, [active])
 
   return (
-    <section id="specialites" className="container-x py-28 lg:py-36">
-      <SectionHeader
-        eyebrow="Spécialités"
-        title={<>Toutes les disciplines, <span className="serif-accent text-brand">un seul interlocuteur</span></>}
-      >
-        Une couverture complète de toutes les disciplines médicales et chirurgicales. Nos
-        professionnels qualifiés offrent une expertise reconnue dans chaque domaine de la santé.
-      </SectionHeader>
+    <section id="specialites" className="bg-slate-50/70 py-24">
+      <div className="container-x">
+        <SectionHeader eyebrow="Spécialités" title="Nos spécialités médicales">
+          Une couverture complète de toutes les disciplines médicales et chirurgicales. Nos
+          professionnels qualifiés offrent une expertise reconnue dans chaque domaine de la santé.
+        </SectionHeader>
 
-      <div className="reveal mt-12 flex justify-center">
-        <div role="tablist" className="relative inline-flex flex-wrap justify-center gap-1 rounded-full border border-slate-200/80 bg-white p-1.5">
-          <span
-            className="absolute rounded-full bg-ink shadow-md transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)]"
-            style={{ left: pill.left, width: pill.width, top: pill.top, height: pill.height }}
-            aria-hidden="true"
-          />
-          {tabOrder.map((t) => {
-            const Icon = tabs[t].icon
-            const isActive = active === t
-            return (
-              <button
-                key={t}
-                ref={(el) => (btnRefs.current[t] = el)}
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActive(t)}
-                className={`relative z-10 flex items-center gap-2 rounded-full px-5 py-2.5 text-[13px] font-medium transition-colors duration-300 ${
-                  isActive ? 'text-white' : 'text-slate-500 hover:text-ink'
-                }`}
-              >
-                <Icon className="h-4 w-4" /> {t}
-                <span className={`rounded-full px-1.5 text-[10px] ${isActive ? 'bg-white/15' : 'bg-slate-100'}`}>
-                  {tabs[t].items.length}
-                </span>
-              </button>
-            )
-          })}
+        <div className="reveal mt-10 flex justify-center">
+          <div role="tablist" className="inline-flex flex-wrap justify-center gap-1 rounded-full bg-white p-1.5 shadow-sm ring-1 ring-slate-100">
+            {tabOrder.map((t) => {
+              const Icon = tabs[t].icon
+              const isActive = active === t
+              return (
+                <button
+                  key={t}
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActive(t)}
+                  className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all ${
+                    isActive ? 'bg-navy text-white shadow-md' : 'text-slate-600 hover:text-navy'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" /> {t}
+                </button>
+              )
+            })}
+          </div>
         </div>
-      </div>
 
-      <div key={active} className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {tabs[active].items.map(({ icon: Icon, label, highlight }, i) => (
-          <div
-            key={label}
-            onMouseMove={spotlight}
-            style={{ animationDelay: `${i * 45}ms` }}
-            className={`spotlight group relative flex animate-fade-up items-center gap-4 overflow-hidden rounded-2xl px-5 py-4 transition-all duration-300 ${
-              highlight
-                ? 'spotlight-dark bg-gradient-to-r from-accent to-accent-dark text-white shadow-glow'
-                : 'border border-slate-200/70 bg-white hover:border-brand/30 hover:shadow-soft'
-            }`}
-          >
-            <span
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all duration-500 group-hover:rotate-[-8deg] ${
-                highlight ? 'bg-white/15 text-white' : 'bg-sky-soft text-brand group-hover:bg-brand group-hover:text-white'
+        <div key={active} className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {tabs[active].items.map(({ icon: Icon, label, highlight }) => (
+            <div
+              key={label}
+              className={`group flex items-center gap-4 rounded-2xl px-5 py-4 transition-all duration-300 hover:-translate-y-0.5 ${
+                highlight
+                  ? 'bg-gradient-to-r from-accent to-accent-dark text-white shadow-glow'
+                  : 'bg-white ring-1 ring-slate-100 hover:shadow-card'
               }`}
             >
-              <Icon className="h-[18px] w-[18px]" />
-            </span>
-            <span className={`text-sm font-medium ${highlight ? 'text-white' : 'text-ink'}`}>{label}</span>
-            <ArrowRight className={`ml-auto h-4 w-4 shrink-0 -translate-x-2 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 ${highlight ? 'text-white' : 'text-accent'}`} />
-          </div>
-        ))}
-      </div>
-
-      <div className="reveal mt-16 flex flex-col items-start justify-between gap-6 rounded-[1.75rem] border border-slate-200/70 bg-gradient-to-r from-sky-soft to-white p-8 md:flex-row md:items-center md:p-10">
-        <div className="flex items-start gap-5">
-          <div className="icon-tile h-12 w-12 bg-white text-brand shadow-sm">
-            <Pill className="h-5 w-5" />
-          </div>
-          <div>
-            <h3 className="text-xl font-medium tracking-tight text-ink">Expertise médicale de haut niveau</h3>
-            <p className="mt-2 max-w-2xl text-sm font-light leading-relaxed text-slate-500">
-              Nos médecins et spécialistes sont sélectionnés parmi les meilleurs professionnels de
-              santé en Tunisie et à l'international. Chaque intervention bénéficie de protocoles
-              rigoureux et d'une technologie médicale de pointe.
-            </p>
-          </div>
+              <span
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition ${
+                  highlight ? 'bg-white/20 text-white' : 'bg-sky-soft text-brand group-hover:bg-brand group-hover:text-white'
+                }`}
+              >
+                <Icon className="h-5 w-5" />
+              </span>
+              <span className={`text-sm font-semibold ${highlight ? 'text-white' : 'text-navy'}`}>{label}</span>
+            </div>
+          ))}
         </div>
-        <a href="#devis" className="btn-navy shrink-0">
-          Estimer mon intervention <ArrowRight className="btn-arrow h-4 w-4" />
-        </a>
+
+        <div className="reveal mt-14 flex flex-col items-center justify-between gap-6 rounded-3xl bg-white p-8 shadow-card ring-1 ring-slate-100 md:flex-row md:p-10">
+          <div className="flex items-start gap-5">
+            <div className="icon-tile h-14 w-14 bg-gradient-to-br from-brand to-navy text-white">
+              <Pill className="h-7 w-7" />
+            </div>
+            <div>
+              <h3 className="text-xl font-extrabold text-navy">Expertise médicale de haut niveau</h3>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+                Nos médecins et spécialistes sont sélectionnés parmi les meilleurs professionnels de
+                santé en Tunisie et à l'international. Chaque intervention bénéficie de protocoles
+                rigoureux et d'une technologie médicale de pointe.
+              </p>
+            </div>
+          </div>
+          <a href="#devis" className="btn-navy shrink-0">
+            Estimer mon intervention <ArrowRight className="h-4 w-4" />
+          </a>
+        </div>
       </div>
     </section>
   )

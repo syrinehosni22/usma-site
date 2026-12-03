@@ -1,31 +1,25 @@
 import { useEffect } from 'react'
 
-// Ajoute "is-visible" aux éléments .reveal quand ils entrent dans l'écran.
-// Observe aussi les éléments ajoutés plus tard (changement d'onglet, etc.).
+// Ajoute la classe "is-visible" aux éléments .reveal lorsqu'ils entrent dans l'écran
 export default function useReveal() {
   useEffect(() => {
+    const els = document.querySelectorAll('.reveal')
     if (!('IntersectionObserver' in window)) {
-      document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'))
+      els.forEach((el) => el.classList.add('is-visible'))
       return
     }
     const io = new IntersectionObserver(
-      (entries) =>
+      (entries) => {
         entries.forEach((e) => {
           if (e.isIntersecting) {
             e.target.classList.add('is-visible')
             io.unobserve(e.target)
           }
-        }),
-      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
+        })
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
     )
-    const observeAll = () =>
-      document.querySelectorAll('.reveal:not(.is-visible)').forEach((el) => io.observe(el))
-    observeAll()
-    const mo = new MutationObserver(observeAll)
-    mo.observe(document.body, { childList: true, subtree: true })
-    return () => {
-      io.disconnect()
-      mo.disconnect()
-    }
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
   }, [])
 }
