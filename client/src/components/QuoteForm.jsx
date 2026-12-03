@@ -84,6 +84,10 @@ export default function QuoteForm() {
     }
   }
 
+  // Progression du formulaire (champs obligatoires remplis)
+  const required = [form.name, form.email, form.phone, form.specialty, form.consent]
+  const progress = Math.round((required.filter(Boolean).length / required.length) * 100)
+
   const whatsappText = [
     'Bonjour USMA, je souhaite obtenir un devis.',
     form.name && `Nom : ${form.name}`,
@@ -97,30 +101,28 @@ export default function QuoteForm() {
     .join('\n')
 
   return (
-    <section id="devis" className="relative overflow-hidden bg-navy-dark py-24">
-      <div className="absolute inset-0 bg-grid opacity-40" aria-hidden="true" />
-      <div className="absolute -right-40 top-20 h-[420px] w-[420px] rounded-full bg-brand/30 blur-3xl" aria-hidden="true" />
-      <div className="absolute -left-32 bottom-0 h-80 w-80 rounded-full bg-accent/25 blur-3xl" aria-hidden="true" />
+    <section id="devis" className="noise relative isolate overflow-hidden bg-navy-950 py-28 lg:py-36">
+      <div className="absolute inset-0 -z-10 bg-grid [mask-image:radial-gradient(ellipse_at_left,black,transparent_70%)]" aria-hidden="true" />
+      <div className="absolute -right-40 top-20 -z-10 h-[460px] w-[460px] animate-aurora rounded-full bg-brand/30 blur-[120px]" aria-hidden="true" />
+      <div className="absolute -left-32 bottom-0 -z-10 h-80 w-80 animate-aurora rounded-full bg-accent/20 blur-[120px] [animation-delay:-7s]" aria-hidden="true" />
 
       <div className="container-x relative grid gap-12 lg:grid-cols-[0.85fr,1.15fr]">
         {/* Colonne gauche */}
         <div className="reveal">
-          <span className="eyebrow-light">
-            <FileText className="h-3.5 w-3.5" /> Devis gratuit
-          </span>
-          <h2 className="mt-4 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-[2.75rem]">
-            Demandez votre devis personnalisé
+          <span className="eyebrow-light">Devis gratuit</span>
+          <h2 className="mt-5 text-[2.1rem] font-light leading-[1.05] tracking-[-0.035em] text-white sm:text-5xl">
+            Votre devis <span className="serif-accent text-sky">personnalisé</span>, en 2 minutes
           </h2>
-          <p className="mt-5 leading-relaxed text-white/75">
+          <p className="mt-6 text-[15px] font-light leading-relaxed text-white/60">
             Décrivez votre projet de soins&nbsp;: notre équipe vous propose une offre complète
             (intervention, hébergement, transferts) sans engagement.
           </p>
 
           <ol className="mt-10 space-y-6">
             {steps.map(({ icon: Icon, title, text }, i) => (
-              <li key={title} className="flex gap-4">
+              <li key={title} className="reveal group flex gap-4" style={{ '--d': `${i * 90}ms` }}>
                 <div className="relative">
-                  <div className="icon-tile bg-white/10 text-sky ring-1 ring-white/15">
+                  <div className="icon-tile bg-white/5 text-sky ring-1 ring-white/15 transition-all duration-500 group-hover:bg-sky group-hover:text-ink">
                     <Icon className="h-5 w-5" />
                   </div>
                   {i < steps.length - 1 && (
@@ -128,17 +130,17 @@ export default function QuoteForm() {
                   )}
                 </div>
                 <div>
-                  <p className="font-bold text-white">
-                    <span className="mr-2 text-accent">0{i + 1}.</span>
+                  <p className="font-medium text-white">
+                    <span className="mr-2 font-serif italic text-accent">0{i + 1}</span>
                     {title}
                   </p>
-                  <p className="text-sm text-white/65">{text}</p>
+                  <p className="text-sm font-light text-white/55">{text}</p>
                 </div>
               </li>
             ))}
           </ol>
 
-          <div className="mt-10 flex flex-wrap items-center gap-4 rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10">
+          <div className="mt-10 flex flex-wrap items-center gap-4 rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10 backdrop-blur">
             <Clock className="h-5 w-5 text-sky" />
             <p className="flex-1 text-sm text-white/80">Besoin d'une réponse immédiate&nbsp;?</p>
             <a
@@ -153,13 +155,13 @@ export default function QuoteForm() {
         </div>
 
         {/* Formulaire */}
-        <div className="reveal rounded-[2rem] bg-white p-6 shadow-2xl sm:p-10">
+        <div className="reveal relative rounded-[2rem] bg-white p-6 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.6)] sm:p-10" style={{ '--d': '150ms' }}>
           {status === 'success' ? (
             <div className="flex min-h-[520px] flex-col items-center justify-center text-center">
               <div className="flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50 text-emerald-500">
                 <CheckCircle2 className="h-10 w-10" />
               </div>
-              <h3 className="mt-6 text-2xl font-extrabold text-navy">Demande envoyée&nbsp;!</h3>
+              <h3 className="mt-6 text-3xl font-light tracking-tight text-ink">Demande envoyée&nbsp;!</h3>
               <p className="mt-3 max-w-sm text-slate-600">
                 Merci pour votre confiance. Un conseiller USMA vous contactera sous 24 à 48h avec
                 votre devis personnalisé.
@@ -172,12 +174,25 @@ export default function QuoteForm() {
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-5">
                 <div>
-                  <h3 className="text-xl font-extrabold text-navy">Formulaire de devis</h3>
-                  <p className="text-sm text-slate-500">Les champs marqués * sont obligatoires</p>
+                  <h3 className="text-xl font-medium tracking-tight text-ink">Formulaire de devis</h3>
+                  <p className="text-sm font-light text-slate-500">Les champs marqués * sont obligatoires</p>
                 </div>
                 <span className="hidden items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-600 sm:flex">
                   <Lock className="h-3 w-3" /> Confidentiel
                 </span>
+              </div>
+
+              <div className="-mt-1">
+                <div className="flex items-center justify-between text-[11px] font-medium text-slate-400">
+                  <span>Progression</span>
+                  <span className={progress === 100 ? 'text-emerald-600' : ''}>{progress}%</span>
+                </div>
+                <div className="mt-2 h-1 overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-brand to-accent transition-all duration-700 ease-out"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
               </div>
 
               <div className="grid gap-5 sm:grid-cols-2">
@@ -219,10 +234,10 @@ export default function QuoteForm() {
                         key={s}
                         onClick={() => toggleService(s)}
                         aria-pressed={on}
-                        className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${
+                        className={`rounded-full border px-4 py-2 text-xs font-medium transition-all duration-300 ${
                           on
-                            ? 'border-brand bg-brand text-white'
-                            : 'border-slate-200 bg-white text-slate-600 hover:border-brand hover:text-brand'
+                            ? 'scale-[1.03] border-ink bg-ink text-white'
+                            : 'border-slate-200 bg-white text-slate-600 hover:border-ink hover:text-ink'
                         }`}
                       >
                         {s}
@@ -286,7 +301,7 @@ export default function QuoteForm() {
                     </>
                   ) : (
                     <>
-                      <Send className="h-4 w-4" /> Envoyer ma demande de devis
+                      Envoyer ma demande de devis <Send className="btn-arrow h-4 w-4" />
                     </>
                   )}
                 </button>

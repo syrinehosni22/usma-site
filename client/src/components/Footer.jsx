@@ -34,21 +34,23 @@ const socials = [
 
 export default function Footer() {
   return (
-    <footer className="bg-navy-950 text-white">
+    <footer className="noise relative isolate overflow-hidden bg-navy-950 text-white">
       {/* Bandeau CTA */}
       <div className="container-x">
-        <div className="relative -translate-y-1/2 overflow-hidden rounded-3xl bg-gradient-to-r from-accent to-accent-dark px-8 py-10 shadow-glow sm:px-12">
-          <div className="absolute inset-0 bg-grid opacity-30" aria-hidden="true" />
+        <div className="relative overflow-hidden border-b border-white/10 py-20">
+          <div className="absolute -left-20 top-0 -z-10 h-72 w-72 animate-aurora rounded-full bg-accent/25 blur-[100px]" aria-hidden="true" />
           <div className="relative flex flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
             <div>
-              <h3 className="text-2xl font-extrabold sm:text-3xl">Prêt à démarrer votre parcours de soins&nbsp;?</h3>
-              <p className="mt-2 text-white/85">Devis gratuit et sans engagement sous 24 à 48h.</p>
+              <h3 className="text-4xl font-extralight leading-[1.05] tracking-[-0.04em] sm:text-6xl">
+                Prêt à démarrer votre <span className="serif-accent text-sky">parcours de soins</span>&nbsp;?
+              </h3>
+              <p className="mt-4 font-light text-white/55">Devis gratuit et sans engagement sous 24 à 48h.</p>
             </div>
             <div className="flex flex-wrap justify-center gap-3">
-              <a href="#devis" className="btn bg-white text-accent hover:-translate-y-0.5">
-                Demander un devis <ArrowRight className="h-4 w-4" />
+              <a href="#devis" className="btn-primary !px-7 !py-3.5">
+                Demander un devis <ArrowRight className="btn-arrow h-4 w-4" />
               </a>
-              <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+              <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-ghost !px-7 !py-3.5">
                 <WhatsAppIcon className="h-4 w-4" /> WhatsApp
               </a>
             </div>
@@ -56,12 +58,12 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="container-x -mt-6 grid gap-12 pb-14 sm:grid-cols-2 lg:grid-cols-[1.3fr,1fr,1fr,1.2fr]">
+      <div className="container-x grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.3fr,1fr,1fr,1.2fr]">
         <div>
           <div className="flex items-center gap-3">
             <img src="/logo-usma.png" alt="Logo USMA Assistance" className="h-16 w-16 rounded-full" />
             <div>
-              <p className="text-xl font-extrabold">USMA</p>
+              <p className="text-xl font-semibold tracking-tight">USMA</p>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky">Assistance</p>
             </div>
           </div>
@@ -84,12 +86,12 @@ export default function Footer() {
 
         {columns.map((col) => (
           <div key={col.title}>
-            <p className="mb-5 text-sm font-bold uppercase tracking-wider text-white">{col.title}</p>
+            <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-white/40">{col.title}</p>
             <ul className="space-y-3">
               {col.links.map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} className="text-sm text-white/60 transition-colors hover:text-sky">
-                    {link.label}
+                  <a href={link.href} className="group inline-flex items-center text-sm font-light text-white/65 transition-colors hover:text-white"><span className="mr-0 h-px w-0 bg-accent transition-all duration-300 group-hover:mr-2 group-hover:w-3" /><span>
+{link.label}</span>
                   </a>
                 </li>
               ))}
@@ -98,7 +100,7 @@ export default function Footer() {
         ))}
 
         <div>
-          <p className="mb-5 text-sm font-bold uppercase tracking-wider text-white">Contact</p>
+          <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-white/40">Contact</p>
           <ul className="space-y-4 text-sm text-white/70">
             <li>
               <a href={CONTACT.phoneHref} className="flex items-center gap-3 hover:text-white">
@@ -116,6 +118,12 @@ export default function Footer() {
             </li>
           </ul>
         </div>
+      </div>
+
+      <div className="container-x select-none overflow-hidden" aria-hidden="true">
+        <p className="translate-y-[18%] bg-gradient-to-b from-white/[0.09] to-transparent bg-clip-text text-center text-[18vw] font-extralight leading-none tracking-[-0.06em] text-transparent">
+          USMA
+        </p>
       </div>
 
       <div className="border-t border-white/10">
