@@ -106,7 +106,7 @@ export default function QuoteForm() {
         {/* Colonne gauche */}
         <div className="reveal">
           <span className="eyebrow-light">
-            <FileText className="h-3.5 w-3.5" /> Devis gratuit
+            Devis gratuit
           </span>
           <h2 className="mt-4 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-[2.75rem]">
             Demandez votre devis personnalisé
