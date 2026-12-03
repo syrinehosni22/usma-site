@@ -1,31 +1,21 @@
 import { useState } from 'react'
+import { MapPin, Phone, Mail, Clock, Send, Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
+import SectionHeader from './SectionHeader.jsx'
+import { WhatsAppIcon } from './BrandIcons.jsx'
+import { CONTACT, whatsappLink } from '../lib/config.js'
 
 const info = [
-  {
-    icon: '📍',
-    title: 'Adresse',
-    lines: ['Avenue Hédi Nouira', 'Ennasr 2, Ariana 2037', 'Tunisie']
-  },
-  {
-    icon: '📞',
-    title: 'Téléphone',
-    lines: ['+216 25 423 800']
-  },
-  {
-    icon: '✉️',
-    title: 'Email',
-    lines: ['usmaennasr@gmail.com']
-  },
-  {
-    icon: '🕐',
-    title: 'Disponibilité',
-    lines: ['24h/24 - 7j/7', 'Notre équipe est toujours disponible pour vous']
-  }
+  { icon: MapPin, title: 'Adresse', lines: CONTACT.address },
+  { icon: Phone, title: 'Téléphone', lines: [CONTACT.phoneDisplay], href: CONTACT.phoneHref },
+  { icon: Mail, title: 'Email', lines: [CONTACT.email], href: `mailto:${CONTACT.email}` },
+  { icon: Clock, title: 'Disponibilité', lines: ['24h/24 — 7j/7', 'Notre équipe est toujours disponible'] }
 ]
 
+const empty = { name: '', email: '', phone: '', subject: '', message: '' }
+
 export default function Contact() {
-  const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' })
-  const [status, setStatus] = useState(null) // null | 'sending' | 'success' | 'error'
+  const [form, setForm] = useState(empty)
+  const [status, setStatus] = useState(null)
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
@@ -40,119 +30,110 @@ export default function Contact() {
       })
       if (!res.ok) throw new Error('Request failed')
       setStatus('success')
-      setForm({ name: '', email: '', phone: '', subject: '', message: '' })
+      setForm(empty)
     } catch {
       setStatus('error')
     }
   }
 
   return (
-    <section id="contact" className="max-w-7xl mx-auto px-6 py-20">
-      <div className="text-center max-w-2xl mx-auto">
-        <h2 className="text-3xl sm:text-4xl font-extrabold text-navy">Contactez-nous</h2>
-        <div className="section-title-underline" />
-        <p className="mt-4 text-gray-600">
-          Pour toute demande d'information, prise de rendez-vous ou assistance, notre équipe est à
-          votre écoute.
-        </p>
-      </div>
+    <section id="contact" className="container-x py-24">
+      <SectionHeader eyebrow="Contact" title="Contactez-nous">
+        Pour toute demande d'information, prise de rendez-vous ou assistance, notre équipe est à
+        votre écoute.
+      </SectionHeader>
 
-      <div className="mt-12 grid lg:grid-cols-2 gap-10">
-        <div className="space-y-8">
-          {info.map((i) => (
-            <div key={i.title} className="flex gap-4">
-              <div className="w-11 h-11 shrink-0 rounded-lg bg-navy flex items-center justify-center text-white text-lg">
-                {i.icon}
-              </div>
-              <div>
-                <p className="font-bold text-navy">{i.title}</p>
-                {i.lines.map((l) => (
-                  <p key={l} className="text-gray-600 text-sm">
-                    {l}
-                  </p>
-                ))}
-              </div>
+      <div className="mt-14 grid gap-8 lg:grid-cols-[1fr,1.3fr]">
+        <div className="reveal space-y-4">
+          {info.map(({ icon: Icon, title, lines, href }) => {
+            const content = (
+              <>
+                <div className="icon-tile bg-sky-soft text-brand transition group-hover:bg-brand group-hover:text-white">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{title}</p>
+                  {lines.map((l) => (
+                    <p key={l} className="font-semibold text-navy">{l}</p>
+                  ))}
+                </div>
+              </>
+            )
+            const cls =
+              'group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-5 transition hover:shadow-card'
+            return href ? (
+              <a key={title} href={href} className={cls}>{content}</a>
+            ) : (
+              <div key={title} className={cls}>{content}</div>
+            )
+          })}
+
+          <a
+            href={whatsappLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-4 rounded-2xl bg-whatsapp p-5 text-white transition hover:brightness-95"
+          >
+            <div className="icon-tile bg-white/20">
+              <WhatsAppIcon className="h-6 w-6" />
             </div>
-          ))}
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-white/80">WhatsApp</p>
+              <p className="font-bold">Discutez avec nous maintenant</p>
+            </div>
+          </a>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-gray-50 rounded-2xl p-8 space-y-5">
-          <div>
-            <label className="text-sm font-semibold text-gray-700">Nom complet</label>
-            <input
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              required
-              placeholder="Votre nom"
-              className="mt-1 w-full rounded-md border border-gray-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40"
-            />
-          </div>
-          <div>
-            <label className="text-sm font-semibold text-gray-700">Email</label>
-            <input
-              type="email"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-              required
-              placeholder="votre@email.com"
-              className="mt-1 w-full rounded-md border border-gray-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40"
-            />
-          </div>
-          <div>
-            <label className="text-sm font-semibold text-gray-700">Téléphone</label>
-            <input
-              name="phone"
-              value={form.phone}
-              onChange={handleChange}
-              placeholder="+216 XX XXX XXX"
-              className="mt-1 w-full rounded-md border border-gray-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40"
-            />
-          </div>
-          <div>
-            <label className="text-sm font-semibold text-gray-700">Sujet</label>
-            <input
-              name="subject"
-              value={form.subject}
-              onChange={handleChange}
-              placeholder="Sujet de votre demande"
-              className="mt-1 w-full rounded-md border border-gray-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40"
-            />
-          </div>
-          <div>
-            <label className="text-sm font-semibold text-gray-700">Message</label>
-            <textarea
-              name="message"
-              value={form.message}
-              onChange={handleChange}
-              required
-              rows={5}
-              placeholder="Votre message..."
-              className="mt-1 w-full rounded-md border border-gray-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-navy/40"
-            />
+        <form onSubmit={handleSubmit} className="reveal rounded-3xl border border-slate-100 bg-slate-50/70 p-6 sm:p-8">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="c-name" className="label">Nom complet *</label>
+              <input id="c-name" name="name" value={form.name} onChange={handleChange} required placeholder="Votre nom" className="input" />
+            </div>
+            <div>
+              <label htmlFor="c-email" className="label">Email *</label>
+              <input id="c-email" type="email" name="email" value={form.email} onChange={handleChange} required placeholder="votre@email.com" className="input" />
+            </div>
+            <div>
+              <label htmlFor="c-phone" className="label">Téléphone</label>
+              <input id="c-phone" type="tel" name="phone" value={form.phone} onChange={handleChange} placeholder="+216 XX XXX XXX" className="input" />
+            </div>
+            <div>
+              <label htmlFor="c-subject" className="label">Sujet</label>
+              <input id="c-subject" name="subject" value={form.subject} onChange={handleChange} placeholder="Sujet de votre demande" className="input" />
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="c-message" className="label">Message *</label>
+              <textarea id="c-message" name="message" value={form.message} onChange={handleChange} required rows={6} placeholder="Votre message…" className="input resize-none" />
+            </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={status === 'sending'}
-            className="w-full bg-accent hover:bg-accent-dark text-white font-semibold py-3 rounded-md transition-colors disabled:opacity-60"
-          >
-            {status === 'sending' ? 'Envoi en cours...' : 'Envoyer le message'}
+          <button type="submit" disabled={status === 'sending'} className="btn-navy mt-6 w-full !py-3.5 disabled:opacity-60">
+            {status === 'sending' ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" /> Envoi en cours…
+              </>
+            ) : (
+              <>
+                <Send className="h-4 w-4" /> Envoyer le message
+              </>
+            )}
           </button>
 
           {status === 'success' && (
-            <p className="text-sm text-green-600 font-medium">Message envoyé avec succès !</p>
+            <p className="mt-4 flex items-center gap-2 text-sm font-medium text-emerald-600">
+              <CheckCircle2 className="h-4 w-4" /> Message envoyé avec succès !
+            </p>
           )}
           {status === 'error' && (
-            <p className="text-sm text-red-600 font-medium">
-              Une erreur est survenue, veuillez réessayer.
+            <p className="mt-4 flex items-center gap-2 text-sm font-medium text-accent">
+              <AlertCircle className="h-4 w-4" /> Une erreur est survenue, veuillez réessayer.
             </p>
           )}
         </form>
       </div>
 
-      <div className="mt-10 rounded-2xl overflow-hidden shadow-lg h-96">
+      <div className="reveal mt-10 h-96 overflow-hidden rounded-3xl shadow-card">
         <iframe
           title="Localisation USMA"
           src="https://www.google.com/maps?q=Avenue%20Hedi%20Nouira%2C%20Ennasr%202%2C%20Ariana%2C%20Tunisie&output=embed"

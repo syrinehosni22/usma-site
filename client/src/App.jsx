@@ -6,22 +6,32 @@ import WhyChooseUs from './components/WhyChooseUs.jsx'
 import Values from './components/Values.jsx'
 import Africa from './components/Africa.jsx'
 import Specialties from './components/Specialties.jsx'
+import QuoteForm from './components/QuoteForm.jsx'
 import Contact from './components/Contact.jsx'
 import Footer from './components/Footer.jsx'
+import WhatsAppButton from './components/WhatsAppButton.jsx'
+import useReveal from './lib/useReveal.js'
 
 function App() {
+  useReveal()
+
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen overflow-x-clip bg-white">
       <Navbar />
-      <Hero />
-      <About />
-      <Services />
-      <WhyChooseUs />
-      <Values />
-      <Africa />
-      <Specialties />
-      <Contact />
+      <main>
+        <Hero />
+        <About />
+        <Services />
+        <WhyChooseUs />
+        <Values />
+        <Africa />
+        <Specialties />
+        <QuoteForm />
+        <Contact />
+      </main>
+      <div className="h-24" aria-hidden="true" />
       <Footer />
+      <WhatsAppButton />
     </div>
   )
 }

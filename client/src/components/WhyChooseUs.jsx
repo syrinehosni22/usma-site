@@ -1,29 +1,50 @@
+import { Award, Users, ThumbsUp, ArrowRight } from 'lucide-react'
+
 const stats = [
-  { value: '20+', label: "Années d'expérience" },
-  { value: '10K+', label: 'Patients satisfaits' },
-  { value: '100%', label: 'Taux de satisfaction' }
+  { icon: Award, value: '20+', label: "Années d'expérience" },
+  { icon: Users, value: '10K+', label: 'Patients satisfaits' },
+  { icon: ThumbsUp, value: '100%', label: 'Taux de satisfaction' }
 ]
 
 export default function WhyChooseUs() {
   return (
-    <div className="max-w-7xl mx-auto px-6">
-      <div className="bg-gradient-to-br from-navy to-navy-light rounded-2xl px-6 sm:px-12 py-12 text-center relative overflow-hidden">
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Pourquoi Choisir USMA ?</h2>
-        <p className="mt-4 max-w-2xl mx-auto text-white/85 leading-relaxed">
-          Depuis sa création par M. Fethi Bourguiba, USMA s'engage à offrir une excellence médicale
-          sans compromis. Notre experience, nos partenariats internationaux et notre dévouement
-          envers chaque patient font de nous le leader de l'assistance médicale en Tunisie.
-        </p>
+    <section className="container-x py-24">
+      <div className="reveal relative overflow-hidden rounded-[2rem] bg-navy-dark px-6 py-14 sm:px-14">
+        <div className="absolute inset-0 bg-grid opacity-50" aria-hidden="true" />
+        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brand/40 blur-3xl" aria-hidden="true" />
+        <div className="absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-accent/30 blur-3xl" aria-hidden="true" />
 
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto">
-          {stats.map((s) => (
-            <div key={s.label} className="bg-white/10 border border-white/20 rounded-lg py-6">
-              <p className="text-3xl font-extrabold text-accent">{s.value}</p>
-              <p className="text-white/90 text-sm mt-1">{s.label}</p>
-            </div>
-          ))}
+        <div className="relative grid items-center gap-12 lg:grid-cols-2">
+          <div>
+            <span className="eyebrow-light">Pourquoi nous choisir</span>
+            <h2 className="mt-4 text-3xl font-extrabold leading-tight text-white sm:text-4xl">
+              Pourquoi choisir USMA&nbsp;?
+            </h2>
+            <p className="mt-5 leading-relaxed text-white/75">
+              Depuis sa création par M. Fethi Bourguiba, USMA s'engage à offrir une excellence
+              médicale sans compromis. Notre expérience, nos partenariats internationaux et notre
+              dévouement envers chaque patient font de nous le leader de l'assistance médicale en
+              Tunisie.
+            </p>
+            <a href="#devis" className="btn-primary mt-8">
+              Démarrer mon parcours <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+            {stats.map(({ icon: Icon, value, label }) => (
+              <div
+                key={label}
+                className="rounded-2xl bg-white/[0.07] p-6 ring-1 ring-white/10 backdrop-blur transition hover:bg-white/10"
+              >
+                <Icon className="h-6 w-6 text-sky" />
+                <p className="mt-4 text-4xl font-extrabold text-white">{value}</p>
+                <p className="mt-1 text-sm text-white/70">{label}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   )
 }
