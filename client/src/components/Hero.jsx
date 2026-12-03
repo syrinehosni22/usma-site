@@ -16,12 +16,11 @@ export default function Hero() {
         alt=""
         className="absolute inset-0 -z-20 h-full w-full object-cover"
       />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950/95 via-navy-dark/85 to-navy/40" />
-      <div className="absolute inset-0 -z-10 bg-grid opacity-40 [mask-image:linear-gradient(to_right,black,transparent)]" />
-      <div className="absolute -left-40 -top-40 -z-10 h-[480px] w-[480px] rounded-full bg-brand/30 blur-3xl" />
+      {/* Voile très léger, juste derrière le texte, pour garder la lisibilité */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950/75 via-navy-950/30 to-transparent max-lg:from-navy-950/70 max-lg:via-navy-950/50 max-lg:to-navy-950/40" />
 
       <div className="container-x grid items-center gap-12 py-20 lg:grid-cols-[1.25fr,1fr] lg:py-28">
-        <div>
+        <div className="[text-shadow:0_2px_16px_rgba(6,19,42,0.45)]">
           <span className="eyebrow-light">
             Bienvenue à USMA Assistance
           </span>
