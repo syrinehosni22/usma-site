@@ -17,25 +17,25 @@ body {
   .container-x {
     @apply max-w-7xl mx-auto px-5 sm:px-6 lg:px-8;
   }
-  /* Étiquette de section : contour fin, point dégradé animé, texte discret */
+  /* Étiquette de section : petit trait dégradé + texte (style A) */
   .eyebrow {
-    @apply relative inline-flex items-center gap-2.5 rounded-full border border-navy/10 bg-white/80 py-1.5 pl-2.5 pr-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-navy/80 shadow-[0_2px_12px_-4px_rgba(23,58,106,0.18)] backdrop-blur;
+    @apply inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.28em] text-brand;
   }
   .eyebrow::before {
     content: '';
-    @apply h-2 w-2 shrink-0 rounded-full bg-gradient-to-br from-brand to-accent;
-    animation: eyebrowPulse 2.4s ease-out infinite;
+    @apply h-[2px] w-9 shrink-0 rounded-full bg-gradient-to-r from-brand to-accent;
+  }
+  /* Centré : un trait de chaque côté */
+  .eyebrow-center::after {
+    content: '';
+    @apply h-[2px] w-9 shrink-0 rounded-full bg-gradient-to-l from-brand to-accent;
   }
   .eyebrow-light {
-    @apply eyebrow border-white/15 bg-white/[0.06] text-white/85 shadow-none;
+    @apply eyebrow text-sky;
   }
   .eyebrow-light::before {
     @apply from-sky to-accent;
   }
-  /* Pas de point quand l'étiquette contient déjà une icône */
-  .eyebrow:has(svg)::before,
-  .eyebrow-light:has(svg)::before { display: none; }
-  .eyebrow svg, .eyebrow-light svg { @apply text-accent; }
 
   .section-title {
     @apply mt-4 text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight text-navy leading-[1.1];
@@ -63,12 +63,6 @@ body {
   }
 }
 
-@keyframes eyebrowPulse {
-  0% { box-shadow: 0 0 0 0 rgba(208, 35, 60, 0.45); }
-  70% { box-shadow: 0 0 0 6px rgba(208, 35, 60, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(208, 35, 60, 0); }
-}
-
 /* Apparition au scroll */
 .reveal {
   opacity: 0;
@@ -80,7 +74,6 @@ body {
   transform: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .eyebrow::before { animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
   html { scroll-behavior: auto; }
 }

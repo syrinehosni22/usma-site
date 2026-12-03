@@ -1,4 +1,4 @@
-import { ArrowRight, ShieldCheck, Stethoscope, Clock, Hospital, Star } from 'lucide-react'
+import { ArrowRight, Stethoscope, Clock, Hospital, Star } from 'lucide-react'
 import { WhatsAppIcon } from './BrandIcons.jsx'
 import { whatsappLink } from '../lib/config.js'
 
@@ -23,7 +23,7 @@ export default function Hero() {
       <div className="container-x grid items-center gap-12 py-20 lg:grid-cols-[1.25fr,1fr] lg:py-28">
         <div>
           <span className="eyebrow-light">
-            <ShieldCheck className="h-3.5 w-3.5" /> Bienvenue à USMA Assistance
+            Bienvenue à USMA Assistance
           </span>
 
           <h1 className="mt-6 text-5xl font-extrabold leading-[1.02] tracking-tight text-white sm:text-6xl lg:text-7xl">
