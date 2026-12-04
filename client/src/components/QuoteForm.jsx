@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   FileText, Send, CheckCircle2, AlertCircle, Loader2, ClipboardCheck, PhoneCall, Plane,
   Clock, Lock
 } from 'lucide-react'
 import { WhatsAppIcon } from './BrandIcons.jsx'
 import { whatsappLink, SPECIALTIES as specialties } from '../lib/config.js'
+import { specialtyBySlug } from '../lib/specialties.js'
 
 
 const extraServices = [
@@ -39,6 +40,13 @@ const empty = {
 export default function QuoteForm() {
   const [form, setForm] = useState(empty)
   const [status, setStatus] = useState(null) // null | 'sending' | 'success' | 'error'
+
+  // Pré-remplit l'intervention depuis une page spécialité (?specialite=slug#devis)
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get('specialite')
+    const sp = slug && specialtyBySlug(slug)
+    if (sp) setForm((f) => ({ ...f, specialty: sp.name }))
+  }, [])
 
   const update = (e) => {
     const { name, value, type, checked } = e.target

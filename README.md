@@ -62,6 +62,19 @@ Les demandes sont enregistrées dans `DATA_DIR/db.json` **avant** l'envoi de l'e
 échoue, rien n'est perdu. ⚠️ Sur un hébergement dont le disque est effacé à chaque redéploiement,
 faites pointer `DATA_DIR` vers un disque persistant. Pensez à sauvegarder ce fichier régulièrement.
 
+## Pages spécialités
+
+Chaque spécialité a sa page : **`/specialites/<slug>`** (ex. `/specialites/fiv`, `/specialites/greffe-cheveux`).
+Elle présente une photo, une description, les interventions courantes, le parcours patient, les
+**témoignages validés pour cette spécialité** et un bouton de devis pré-rempli.
+
+- Textes, interventions et liste des spécialités : `client/src/lib/specialties.js`
+- Photos : `client/public/images/specialites/<slug>.webp` (grande) et `<slug>-sm.webp` (vignette).
+  Photos actuelles : Pexels (licence libre, usage commercial autorisé). Pour mettre les photos de vos
+  cliniques partenaires, remplacez les fichiers en gardant le même nom.
+- Témoignages reçus hors du site (WhatsApp, email) : `/admin` → Avis clients → **Ajouter un témoignage**
+  (uniquement avec l'accord du patient).
+
 ## Personnalisation rapide
 
 - Coordonnées (téléphone, numéro WhatsApp, email, adresse) : `client/src/lib/config.js`

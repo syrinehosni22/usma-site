@@ -6,11 +6,16 @@ const LABELS = ['', 'Décevant', 'Moyen', 'Bien', 'Très bien', 'Excellent']
 
 const empty = { name: '', email: '', country: '', specialty: '', rating: 0, text: '', consent: false, website: '' }
 
-export default function ReviewForm({ open, onClose }) {
+export default function ReviewForm({ open, onClose, defaultSpecialty = '' }) {
   const [form, setForm] = useState(empty)
   const [hover, setHover] = useState(0)
   const [status, setStatus] = useState(null) // null | sending | success | error
   const [error, setError] = useState('')
+
+  // Spécialité pré-sélectionnée quand le formulaire est ouvert depuis une page spécialité
+  useEffect(() => {
+    if (open && defaultSpecialty) setForm((f) => (f.specialty ? f : { ...f, specialty: defaultSpecialty }))
+  }, [open, defaultSpecialty])
 
   useEffect(() => {
     if (!open) return

@@ -3,13 +3,13 @@ import { Menu, X, Phone, Mail, Clock, FileText } from 'lucide-react'
 import { CONTACT } from '../lib/config.js'
 
 const links = [
-  { label: 'Qui sommes-nous', href: '#about' },
-  { label: 'Services', href: '#services' },
-  { label: 'Valeurs', href: '#values' },
-  { label: 'Spécialités', href: '#specialites' },
-  { label: 'Partenariats', href: '#partenariats' },
-  { label: 'Avis', href: '#avis' },
-  { label: 'Contact', href: '#contact' }
+  { label: 'Qui sommes-nous', href: '/#about' },
+  { label: 'Services', href: '/#services' },
+  { label: 'Valeurs', href: '/#values' },
+  { label: 'Spécialités', href: '/#specialites' },
+  { label: 'Partenariats', href: '/#partenariats' },
+  { label: 'Avis', href: '/#avis' },
+  { label: 'Contact', href: '/#contact' }
 ]
 
 export default function Navbar() {
@@ -53,7 +53,7 @@ export default function Navbar() {
         }`}
       >
         <div className="container-x flex h-[76px] items-center justify-between gap-6">
-          <a href="#" className="flex items-center gap-3 shrink-0" aria-label="USMA Assistance - accueil">
+          <a href="/" className="flex items-center gap-3 shrink-0" aria-label="USMA Assistance - accueil">
             <img
               src="/logo-usma.png"
               alt="Logo USMA Assistance"
@@ -80,7 +80,7 @@ export default function Navbar() {
           </nav>
 
           <div className="hidden xl:flex items-center gap-3">
-            <a href="#devis" className="btn-primary !py-2.5">
+            <a href="/#devis" className="btn-primary !py-2.5">
               <FileText className="h-4 w-4" /> Demander un devis
             </a>
           </div>
@@ -108,7 +108,7 @@ export default function Navbar() {
                   {l.label}
                 </a>
               ))}
-              <a href="#devis" className="btn-primary mt-2" onClick={() => setOpen(false)}>
+              <a href="/#devis" className="btn-primary mt-2" onClick={() => setOpen(false)}>
                 <FileText className="h-4 w-4" /> Demander un devis
               </a>
             </div>

@@ -184,8 +184,18 @@ const publicReview = (r) => ({
   createdAt: r.createdAt
 })
 
-app.get('/api/avis', (_req, res) => {
-  const approved = store.reviews.all().filter((r) => r.status === 'approuve')
+app.get('/api/avis', (req, res) => {
+  let approved = store.reviews.all().filter((r) => r.status === 'approuve')
+
+  // Filtre optionnel par spécialité : ?specialty=Nom|Ancien libellé|...
+  if (req.query.specialty) {
+    const wanted = String(req.query.specialty)
+      .split('|')
+      .map((x) => x.trim().toLowerCase())
+      .filter(Boolean)
+    approved = approved.filter((r) => r.specialty && wanted.includes(r.specialty.trim().toLowerCase()))
+  }
+
   const count = approved.length
   const average = count ? Math.round((approved.reduce((s, r) => s + r.rating, 0) / count) * 10) / 10 : null
   res.json({ count, average, reviews: approved.slice(0, 30).map(publicReview) })
@@ -284,6 +294,36 @@ admin.patch('/quotes/:id', patchRoute(store.quotes, QUOTE_STATUSES))
 admin.delete('/quotes/:id', deleteRoute(store.quotes))
 admin.patch('/messages/:id', patchRoute(store.messages, MESSAGE_STATUSES))
 admin.delete('/messages/:id', deleteRoute(store.messages))
+// Ajout manuel d'un témoignage reçu par WhatsApp, email, etc. (avec l'accord du patient)
+admin.post('/reviews', async (req, res) => {
+  const b = req.body || {}
+  const name = clean(b.name, 60)
+  const text = clean(b.text, 1500)
+  const rating = Number(b.rating)
+  if (!name || !text || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return res.status(400).json({ error: 'Nom, note (1 à 5) et texte sont requis.' })
+  }
+  if (!b.consent) {
+    return res.status(400).json({ error: "Confirmez avoir l'accord du patient pour publier son témoignage." })
+  }
+  const status = REVIEW_STATUSES.includes(b.status) ? b.status : 'approuve'
+  let createdAt
+  if (b.date && /^\d{4}-\d{2}-\d{2}$/.test(b.date)) createdAt = new Date(`${b.date}T12:00:00Z`).toISOString()
+
+  const entry = await store.reviews.insert({
+    name,
+    email: clean(b.email, 160),
+    country: clean(b.country, 80),
+    specialty: clean(b.specialty, 120),
+    rating,
+    text,
+    status,
+    source: 'admin',
+    notes: clean(b.notes, 2000) || '',
+    ...(createdAt ? { createdAt } : {})
+  })
+  res.status(201).json(entry)
+})
 admin.patch('/reviews/:id', patchRoute(store.reviews, REVIEW_STATUSES))
 admin.delete('/reviews/:id', deleteRoute(store.reviews))
 

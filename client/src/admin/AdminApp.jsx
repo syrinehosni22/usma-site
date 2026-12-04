@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { LayoutDashboard, FileText, Inbox, LogOut, RefreshCw, ExternalLink, Menu, X, Loader2, Star, ArrowRight } from 'lucide-react'
+import { LayoutDashboard, FileText, Inbox, LogOut, RefreshCw, ExternalLink, Menu, X, Loader2, Star, ArrowRight, Plus } from 'lucide-react'
 import Login from './Login.jsx'
 import Overview from './Overview.jsx'
 import RequestList from './RequestList.jsx'
 import Details from './Details.jsx'
 import ReviewDetails from './ReviewDetails.jsx'
+import AddReview from './AddReview.jsx'
 import { api, getToken, setToken, AuthError } from './api.js'
 import { QUOTE_STATUSES, MESSAGE_STATUSES, REVIEW_STATUSES, fmtDate, downloadCSV } from './constants.js'
 
@@ -40,6 +41,7 @@ export default function AdminApp() {
   const [messages, setMessages] = useState([])
   const [reviews, setReviews] = useState([])
   const [reviewFilter, setReviewFilter] = useState('en_attente')
+  const [addingReview, setAddingReview] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [quoteFilter, setQuoteFilter] = useState('all')
@@ -286,6 +288,13 @@ export default function AdminApp() {
             />
           )}
           {view === 'reviews' && (
+            <div className="mb-4 flex justify-end">
+              <button onClick={() => setAddingReview(true)} className="btn-navy !py-2.5">
+                <Plus className="h-4 w-4" /> Ajouter un témoignage
+              </button>
+            </div>
+          )}
+          {view === 'reviews' && (
             <RequestList
               items={reviews}
               statuses={REVIEW_STATUSES}
@@ -301,6 +310,20 @@ export default function AdminApp() {
         </main>
       </div>
 
+      <AddReview
+        open={addingReview}
+        onClose={() => setAddingReview(false)}
+        onCreate={async (data) => {
+          try {
+            const created = await api('/reviews', { method: 'POST', body: data })
+            setReviews((list) => [created, ...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
+            setReviewFilter('all')
+          } catch (err) {
+            if (err instanceof AuthError) logout()
+            throw err
+          }
+        }}
+      />
       {openItem && open.kind === 'review' && (
         <ReviewDetails
           item={openItem}
