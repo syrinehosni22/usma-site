@@ -1,27 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   FileText, Send, CheckCircle2, AlertCircle, Loader2, ClipboardCheck, PhoneCall, Plane,
   Clock, Lock
 } from 'lucide-react'
 import { WhatsAppIcon } from './BrandIcons.jsx'
-import { whatsappLink } from '../lib/config.js'
+import { whatsappLink, SPECIALTIES as specialties } from '../lib/config.js'
+import { specialtyBySlug } from '../lib/specialties.js'
 
-const specialties = [
-  'Chirurgie esthétique / plastique',
-  'Greffe de cheveux',
-  'Dentisterie esthétique',
-  'Chirurgie orthopédique',
-  'Chirurgie cardiovasculaire',
-  'Chirurgie viscérale & digestive',
-  'Neurochirurgie',
-  'Ophtalmologie',
-  'ORL',
-  'Urologie',
-  'Gynécologie-obstétrique',
-  'FIV — Fécondation in vitro',
-  'Bilan / check-up médical',
-  'Autre'
-]
 
 const extraServices = [
   'Hébergement',
@@ -55,6 +40,13 @@ const empty = {
 export default function QuoteForm() {
   const [form, setForm] = useState(empty)
   const [status, setStatus] = useState(null) // null | 'sending' | 'success' | 'error'
+
+  // Pré-remplit l'intervention depuis une page spécialité (?specialite=slug#devis)
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get('specialite')
+    const sp = slug && specialtyBySlug(slug)
+    if (sp) setForm((f) => ({ ...f, specialty: sp.name }))
+  }, [])
 
   const update = (e) => {
     const { name, value, type, checked } = e.target

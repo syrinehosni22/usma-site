@@ -6,21 +6,22 @@ const columns = [
   {
     title: 'Nous connaître',
     links: [
-      { label: 'Qui sommes-nous', href: '#about' },
-      { label: 'Nos services', href: '#services' },
-      { label: 'Nos valeurs', href: '#values' },
-      { label: 'Nos partenariats', href: '#partenariats' },
-      { label: 'Demander un devis', href: '#devis' }
+      { label: 'Qui sommes-nous', href: '/#about' },
+      { label: 'Nos services', href: '/#services' },
+      { label: 'Nos valeurs', href: '/#values' },
+      { label: 'Nos partenariats', href: '/#partenariats' },
+      { label: 'Avis de nos patients', href: '/#avis' },
+      { label: 'Demander un devis', href: '/#devis' }
     ]
   },
   {
     title: 'Nos prestations',
     links: [
-      { label: 'Accompagnement médical', href: '#accompagnement-medical' },
-      { label: 'Assistance administrative', href: '#assistance-administrative' },
-      { label: 'Hébergement', href: '#hebergement-adapte' },
-      { label: 'Accueil & transfert', href: '#accueil-transfert' },
-      { label: 'Transport médical', href: '#transport-medical' }
+      { label: 'Accompagnement médical', href: '/#accompagnement-medical' },
+      { label: 'Assistance administrative', href: '/#assistance-administrative' },
+      { label: 'Hébergement', href: '/#hebergement-adapte' },
+      { label: 'Accueil & transfert', href: '/#accueil-transfert' },
+      { label: 'Transport médical', href: '/#transport-medical' }
     ]
   }
 ]
@@ -45,7 +46,7 @@ export default function Footer() {
               <p className="mt-2 text-white/85">Devis gratuit et sans engagement sous 24 à 48h.</p>
             </div>
             <div className="flex flex-wrap justify-center gap-3">
-              <a href="#devis" className="btn bg-white text-accent hover:-translate-y-0.5">
+              <a href="/#devis" className="btn bg-white text-accent hover:-translate-y-0.5">
                 Demander un devis <ArrowRight className="h-4 w-4" />
               </a>
               <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-ghost">

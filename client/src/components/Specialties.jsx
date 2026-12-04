@@ -1,120 +1,92 @@
 import { useState } from 'react'
-import {
-  Baby, Smile, SmilePlus, Bone, HeartPulse, Droplet, Activity, Venus, Brain, Eye, Ear,
-  ShieldPlus, FlaskConical, Heart, Stethoscope, Dna, Wind, Accessibility, Bandage,
-  PersonStanding, Syringe, Sparkles, Scissors, Leaf, TestTube, ScanLine, Microscope,
-  Pill, Wand2, ArrowRight
-} from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Pill } from 'lucide-react'
 import SectionHeader from './SectionHeader.jsx'
+import { SPECIALTY_CATALOG, CATEGORIES, specialtyImage } from '../lib/specialties.js'
+import { specialtyIcon, CATEGORY_ICONS } from '../lib/specialtyIcons.js'
 
-const tabs = {
-  Chirurgie: {
-    icon: Activity,
-    items: [
-      { icon: Baby, label: 'Chirurgie infantile' },
-      { icon: Smile, label: 'Chirurgie maxillo-faciale' },
-      { icon: SmilePlus, label: 'Chirurgie orale' },
-      { icon: Bone, label: 'Chirurgie orthopédique & traumatologique' },
-      { icon: HeartPulse, label: 'Chirurgie thoracique & cardiovasculaire' },
-      { icon: Droplet, label: 'Chirurgie vasculaire' },
-      { icon: Activity, label: 'Chirurgie viscérale & digestive' },
-      { icon: Venus, label: 'Gynécologie-obstétrique' },
-      { icon: Brain, label: 'Neurochirurgie' },
-      { icon: Eye, label: 'Ophtalmologie' },
-      { icon: Ear, label: 'Oto-rhino-laryngologie (ORL)' },
-      { icon: ShieldPlus, label: 'Urologie' },
-      { icon: FlaskConical, label: 'FIV — Fécondation in vitro', highlight: true }
-    ]
-  },
-  Médecine: {
-    icon: Stethoscope,
-    items: [
-      { icon: Heart, label: 'Cardiologie' },
-      { icon: Stethoscope, label: 'Médecine interne' },
-      { icon: Dna, label: 'Endocrinologie' },
-      { icon: Wind, label: 'Pneumologie' },
-      { icon: Brain, label: 'Neurologie' },
-      { icon: Bone, label: 'Rhumatologie' },
-      { icon: Bandage, label: 'Dermatologie' },
-      { icon: Baby, label: 'Pédiatrie' },
-      { icon: Accessibility, label: 'Gériatrie' }
-    ]
-  },
-  Esthétique: {
-    icon: Sparkles,
-    items: [
-      { icon: Syringe, label: 'Médecine esthétique' },
-      { icon: Wand2, label: 'Chirurgie plastique' },
-      { icon: Scissors, label: 'Greffe de cheveux' },
-      { icon: SmilePlus, label: 'Dentisterie esthétique' },
-      { icon: Leaf, label: 'Soins de la peau' }
-    ]
-  },
-  Biologie: {
-    icon: Microscope,
-    items: [
-      { icon: TestTube, label: 'Analyses biologiques' },
-      { icon: ScanLine, label: 'Imagerie médicale' },
-      { icon: Dna, label: 'Génétique médicale' },
-      { icon: Microscope, label: 'Anatomo-pathologie' }
-    ]
-  }
+export function SpecialtyCard({ s, className = '', style }) {
+  const Icon = specialtyIcon(s.icon)
+  return (
+    <a
+      href={`/specialites/${s.slug}`}
+      style={style}
+      className={`group relative flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-slate-100 transition-all duration-500 hover:-translate-y-1.5 hover:shadow-card ${className}`}
+    >
+      <div className="relative aspect-[3/2] overflow-hidden bg-slate-100">
+        <img
+          src={specialtyImage(s.slug, true)}
+          alt={s.name}
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-110"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/60 via-transparent to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-100" />
+        <span
+          className={`absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl shadow-md backdrop-blur ${
+            s.highlight ? 'bg-accent text-white' : 'bg-white/90 text-brand'
+          }`}
+        >
+          <Icon className="h-5 w-5" />
+        </span>
+        {s.highlight && (
+          <span className="absolute right-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-accent">
+            Très demandé
+          </span>
+        )}
+        <span className="absolute bottom-4 right-4 flex h-10 w-10 translate-y-3 items-center justify-center rounded-full bg-white text-navy opacity-0 shadow-md transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+          <ArrowUpRight className="h-5 w-5" />
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col p-6">
+        <h3 className="text-lg font-bold leading-snug text-navy">{s.name}</h3>
+        <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-500">{s.tagline}</p>
+        <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand">
+          Découvrir
+          <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+        </span>
+      </div>
+    </a>
+  )
 }
 
-const tabOrder = Object.keys(tabs)
-
 export default function Specialties() {
-  const [active, setActive] = useState('Chirurgie')
+  const [active, setActive] = useState(CATEGORIES[0])
+  const items = SPECIALTY_CATALOG.filter((s) => s.category === active)
 
   return (
     <section id="specialites" className="bg-slate-50/70 py-24">
       <div className="container-x">
         <SectionHeader eyebrow="Spécialités" title="Nos spécialités médicales">
-          Une couverture complète de toutes les disciplines médicales et chirurgicales. Nos
-          professionnels qualifiés offrent une expertise reconnue dans chaque domaine de la santé.
+          Une couverture complète de toutes les disciplines médicales et chirurgicales. Découvrez
+          chaque spécialité, les interventions proposées et l'avis de nos patients.
         </SectionHeader>
 
         <div className="reveal mt-10 flex justify-center">
           <div role="tablist" className="inline-flex flex-wrap justify-center gap-1 rounded-full bg-white p-1.5 shadow-sm ring-1 ring-slate-100">
-            {tabOrder.map((t) => {
-              const Icon = tabs[t].icon
-              const isActive = active === t
+            {CATEGORIES.map((c) => {
+              const Icon = CATEGORY_ICONS[c]
+              const isActive = active === c
+              const count = SPECIALTY_CATALOG.filter((s) => s.category === c).length
               return (
                 <button
-                  key={t}
+                  key={c}
                   role="tab"
                   aria-selected={isActive}
-                  onClick={() => setActive(t)}
+                  onClick={() => setActive(c)}
                   className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all ${
                     isActive ? 'bg-navy text-white shadow-md' : 'text-slate-600 hover:text-navy'
                   }`}
                 >
-                  <Icon className="h-4 w-4" /> {t}
+                  <Icon className="h-4 w-4" /> {c}
+                  <span className={`rounded-full px-1.5 text-[10px] ${isActive ? 'bg-white/20' : 'bg-slate-100'}`}>{count}</span>
                 </button>
               )
             })}
           </div>
         </div>
 
-        <div key={active} className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {tabs[active].items.map(({ icon: Icon, label, highlight }) => (
-            <div
-              key={label}
-              className={`group flex items-center gap-4 rounded-2xl px-5 py-4 transition-all duration-300 hover:-translate-y-0.5 ${
-                highlight
-                  ? 'bg-gradient-to-r from-accent to-accent-dark text-white shadow-glow'
-                  : 'bg-white ring-1 ring-slate-100 hover:shadow-card'
-              }`}
-            >
-              <span
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition ${
-                  highlight ? 'bg-white/20 text-white' : 'bg-sky-soft text-brand group-hover:bg-brand group-hover:text-white'
-                }`}
-              >
-                <Icon className="h-5 w-5" />
-              </span>
-              <span className={`text-sm font-semibold ${highlight ? 'text-white' : 'text-navy'}`}>{label}</span>
-            </div>
+        <div key={active} className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {items.map((s, i) => (
+            <SpecialtyCard key={s.slug} s={s} className="fade-up" style={{ animationDelay: `${i * 40}ms` }} />
           ))}
         </div>
 

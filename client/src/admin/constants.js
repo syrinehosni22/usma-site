@@ -12,6 +12,12 @@ export const MESSAGE_STATUSES = {
   traite: { label: 'Traité', dot: 'bg-emerald-500', chip: 'bg-emerald-50 text-emerald-700' }
 }
 
+export const REVIEW_STATUSES = {
+  en_attente: { label: 'À valider', dot: 'bg-amber-500', chip: 'bg-amber-50 text-amber-700' },
+  approuve: { label: 'Publié', dot: 'bg-emerald-500', chip: 'bg-emerald-50 text-emerald-700' },
+  refuse: { label: 'Refusé', dot: 'bg-slate-400', chip: 'bg-slate-100 text-slate-500' }
+}
+
 export const fmtDate = (iso, withTime = true) =>
   new Date(iso).toLocaleString('fr-FR', {
     day: '2-digit', month: 'short', year: 'numeric',

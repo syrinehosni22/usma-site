@@ -35,6 +35,10 @@ Adresse : **`/admin`** (ex. `https://votre-site.com/admin`).
 - Demandes de devis et messages : recherche, filtres par statut, export CSV (Excel)
 - Fiche détaillée : WhatsApp / email / appel en un clic, changement de statut, notes internes, suppression
 - Statuts devis : Nouveau → En cours → Devis envoyé → Confirmé / Annulé
+- **Avis clients** : les patients laissent un avis (note 1–5 + texte) depuis la section « Avis » du site.
+  Chaque avis arrive « À valider » dans `/admin` → Avis clients, et n'apparaît sur le site qu'après
+  avoir cliqué sur **Publier**. L'email du patient n'est jamais publié. Anti-spam : champ piège +
+  3 avis maximum par heure et par adresse IP.
 
 ### Variables d'environnement du serveur
 
@@ -57,6 +61,19 @@ cp server/.env.example server/.env
 Les demandes sont enregistrées dans `DATA_DIR/db.json` **avant** l'envoi de l'email : même si l'email
 échoue, rien n'est perdu. ⚠️ Sur un hébergement dont le disque est effacé à chaque redéploiement,
 faites pointer `DATA_DIR` vers un disque persistant. Pensez à sauvegarder ce fichier régulièrement.
+
+## Pages spécialités
+
+Chaque spécialité a sa page : **`/specialites/<slug>`** (ex. `/specialites/fiv`, `/specialites/greffe-cheveux`).
+Elle présente une photo, une description, les interventions courantes, le parcours patient, les
+**témoignages validés pour cette spécialité** et un bouton de devis pré-rempli.
+
+- Textes, interventions et liste des spécialités : `client/src/lib/specialties.js`
+- Photos : `client/public/images/specialites/<slug>.webp` (grande) et `<slug>-sm.webp` (vignette).
+  Photos actuelles : Pexels (licence libre, usage commercial autorisé). Pour mettre les photos de vos
+  cliniques partenaires, remplacez les fichiers en gardant le même nom.
+- Témoignages reçus hors du site (WhatsApp, email) : `/admin` → Avis clients → **Ajouter un témoignage**
+  (uniquement avec l'accord du patient).
 
 ## Personnalisation rapide
 

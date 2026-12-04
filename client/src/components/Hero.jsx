@@ -1,4 +1,4 @@
-import { ArrowRight, Stethoscope, Clock, Hospital, Star } from 'lucide-react'
+import { ArrowRight, Stethoscope, Clock, Hospital, HeartHandshake } from 'lucide-react'
 import { WhatsAppIcon } from './BrandIcons.jsx'
 import { whatsappLink } from '../lib/config.js'
 
@@ -99,12 +99,10 @@ export default function Hero() {
             </div>
 
             <div className="mt-6 rounded-2xl bg-white p-5">
-              <div className="flex items-center gap-1 text-amber-400">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="h-4 w-4 fill-current" />
-                ))}
-              </div>
-              <p className="mt-2 text-sm font-semibold text-navy">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                <HeartHandshake className="h-5 w-5" />
+              </span>
+              <p className="mt-3 text-sm font-semibold text-navy">
                 Un accompagnement de A à Z, de votre arrivée à votre retour.
               </p>
               <p className="mt-1 text-xs text-slate-500">

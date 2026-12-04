@@ -39,6 +39,7 @@ const clean = (v, max = 300) => (v == null || v === '' ? null : String(v).trim()
 
 const QUOTE_STATUSES = ['nouveau', 'en_cours', 'devis_envoye', 'confirme', 'annule']
 const MESSAGE_STATUSES = ['nouveau', 'lu', 'traite']
+const REVIEW_STATUSES = ['en_attente', 'approuve', 'refuse']
 
 // ---------- Formulaires publics ----------
 
@@ -159,6 +160,102 @@ app.post('/api/devis', async (req, res) => {
   res.status(201).json({ ok: true, emailSent, message: 'Demande de devis reçue.' })
 })
 
+// ---------- Avis clients ----------
+
+// Anti-spam simple : 3 avis max par IP et par heure
+const reviewHits = new Map()
+function reviewRateLimited(ip) {
+  const now = Date.now()
+  const hits = (reviewHits.get(ip) || []).filter((t) => now - t < 60 * 60 * 1000)
+  if (hits.length >= 3) return true
+  hits.push(now)
+  reviewHits.set(ip, hits)
+  return false
+}
+
+// Champs visibles publiquement (jamais l'email)
+const publicReview = (r) => ({
+  id: r.id,
+  name: r.name,
+  country: r.country,
+  specialty: r.specialty,
+  rating: r.rating,
+  text: r.text,
+  createdAt: r.createdAt
+})
+
+app.get('/api/avis', (req, res) => {
+  let approved = store.reviews.all().filter((r) => r.status === 'approuve')
+
+  // Filtre optionnel par spécialité : ?specialty=Nom|Ancien libellé|...
+  if (req.query.specialty) {
+    const wanted = String(req.query.specialty)
+      .split('|')
+      .map((x) => x.trim().toLowerCase())
+      .filter(Boolean)
+    approved = approved.filter((r) => r.specialty && wanted.includes(r.specialty.trim().toLowerCase()))
+  }
+
+  const count = approved.length
+  const average = count ? Math.round((approved.reduce((s, r) => s + r.rating, 0) / count) * 10) / 10 : null
+  res.json({ count, average, reviews: approved.slice(0, 30).map(publicReview) })
+})
+
+app.post('/api/avis', async (req, res) => {
+  const b = req.body || {}
+
+  // Champ piège invisible : rempli uniquement par les robots
+  if (b.website) return res.status(201).json({ ok: true })
+
+  const name = clean(b.name, 60)
+  const text = clean(b.text, 1500)
+  const rating = Number(b.rating)
+
+  if (!name || !text || !b.consent || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return res.status(400).json({ error: 'Nom, note (1 à 5), avis et consentement sont requis.' })
+  }
+  if (text.length < 20) {
+    return res.status(400).json({ error: 'Votre avis doit contenir au moins 20 caractères.' })
+  }
+  if (reviewRateLimited(req.ip)) {
+    return res.status(429).json({ error: 'Trop d’avis envoyés. Réessayez plus tard.' })
+  }
+
+  const entry = await store.reviews.insert({
+    name,
+    email: clean(b.email, 160),
+    country: clean(b.country, 80),
+    specialty: clean(b.specialty, 120),
+    rating,
+    text,
+    status: 'en_attente',
+    notes: ''
+  })
+
+  try {
+    await transporter.sendMail({
+      from: process.env.EMAIL_USER,
+      to: NOTIFY_EMAIL,
+      subject: `Nouvel avis client (${rating}/5) à valider — ${name}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; line-height: 1.6;">
+          <h2 style="color:#173A6A;">Nouvel avis client à valider</h2>
+          <p><strong>Note :</strong> ${'★'.repeat(rating)}${'☆'.repeat(5 - rating)} (${rating}/5)</p>
+          <p><strong>Nom :</strong> ${esc(name)}</p>
+          <p><strong>Pays :</strong> ${esc(entry.country) || '—'}</p>
+          <p><strong>Intervention :</strong> ${esc(entry.specialty) || '—'}</p>
+          <p><strong>Avis :</strong><br>${esc(text).replace(/\n/g, '<br>')}</p>
+          <p>Validez-le depuis le tableau de bord : <strong>/admin</strong> → Avis clients.</p>
+        </div>
+      `
+    })
+  } catch (error) {
+    console.error('[avis] Avis enregistré, mais email non envoyé :', error.message)
+  }
+
+  res.status(201).json({ ok: true, message: 'Merci ! Votre avis sera publié après validation.' })
+})
+
 // ---------- Espace admin ----------
 
 app.post('/api/admin/login', loginHandler)
@@ -170,6 +267,7 @@ admin.get('/session', (_req, res) => res.json({ ok: true }))
 
 admin.get('/quotes', (_req, res) => res.json(store.quotes.all()))
 admin.get('/messages', (_req, res) => res.json(store.messages.all()))
+admin.get('/reviews', (_req, res) => res.json(store.reviews.all()))
 
 function patchRoute(collection, statuses) {
   return async (req, res) => {
@@ -196,6 +294,38 @@ admin.patch('/quotes/:id', patchRoute(store.quotes, QUOTE_STATUSES))
 admin.delete('/quotes/:id', deleteRoute(store.quotes))
 admin.patch('/messages/:id', patchRoute(store.messages, MESSAGE_STATUSES))
 admin.delete('/messages/:id', deleteRoute(store.messages))
+// Ajout manuel d'un témoignage reçu par WhatsApp, email, etc. (avec l'accord du patient)
+admin.post('/reviews', async (req, res) => {
+  const b = req.body || {}
+  const name = clean(b.name, 60)
+  const text = clean(b.text, 1500)
+  const rating = Number(b.rating)
+  if (!name || !text || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return res.status(400).json({ error: 'Nom, note (1 à 5) et texte sont requis.' })
+  }
+  if (!b.consent) {
+    return res.status(400).json({ error: "Confirmez avoir l'accord du patient pour publier son témoignage." })
+  }
+  const status = REVIEW_STATUSES.includes(b.status) ? b.status : 'approuve'
+  let createdAt
+  if (b.date && /^\d{4}-\d{2}-\d{2}$/.test(b.date)) createdAt = new Date(`${b.date}T12:00:00Z`).toISOString()
+
+  const entry = await store.reviews.insert({
+    name,
+    email: clean(b.email, 160),
+    country: clean(b.country, 80),
+    specialty: clean(b.specialty, 120),
+    rating,
+    text,
+    status,
+    source: 'admin',
+    notes: clean(b.notes, 2000) || '',
+    ...(createdAt ? { createdAt } : {})
+  })
+  res.status(201).json(entry)
+})
+admin.patch('/reviews/:id', patchRoute(store.reviews, REVIEW_STATUSES))
+admin.delete('/reviews/:id', deleteRoute(store.reviews))
 
 app.use('/api/admin', admin)
 

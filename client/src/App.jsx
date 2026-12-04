@@ -6,6 +6,7 @@ import WhyChooseUs from './components/WhyChooseUs.jsx'
 import Values from './components/Values.jsx'
 import Africa from './components/Africa.jsx'
 import Specialties from './components/Specialties.jsx'
+import Testimonials from './components/Testimonials.jsx'
 import QuoteForm from './components/QuoteForm.jsx'
 import Contact from './components/Contact.jsx'
 import Footer from './components/Footer.jsx'
@@ -26,6 +27,7 @@ function App() {
         <Values />
         <Africa />
         <Specialties />
+        <Testimonials />
         <QuoteForm />
         <Contact />
       </main>
