@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Star, Loader2, Plus, AlertCircle } from 'lucide-react'
 import { Drawer } from './ui.jsx'
-import { SPECIALTIES } from '../lib/config.js'
+import { useSpecialtyNames } from '../lib/useSpecialties.js'
 
 const empty = { name: '', country: '', specialty: '', rating: 5, text: '', date: '', status: 'approuve', consent: false, notes: '' }
 
 // Saisie d'un témoignage reçu hors du site (WhatsApp, email, vidéo…)
 export default function AddReview({ open, onClose, onCreate }) {
   const [form, setForm] = useState(empty)
+  const SPECIALTIES = useSpecialtyNames()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 

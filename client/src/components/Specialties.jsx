@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { ArrowRight, ArrowUpRight, Pill } from 'lucide-react'
 import SectionHeader from './SectionHeader.jsx'
-import { SPECIALTY_CATALOG, CATEGORIES, specialtyImage } from '../lib/specialties.js'
+import { CATEGORIES } from '../lib/specialties.js'
+import useSpecialties from '../lib/useSpecialties.js'
 import { specialtyIcon, CATEGORY_ICONS } from '../lib/specialtyIcons.js'
 
 export function SpecialtyCard({ s, className = '', style }) {
@@ -13,12 +14,18 @@ export function SpecialtyCard({ s, className = '', style }) {
       className={`group relative flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-slate-100 transition-all duration-500 hover:-translate-y-1.5 hover:shadow-card ${className}`}
     >
       <div className="relative aspect-[3/2] overflow-hidden bg-slate-100">
-        <img
-          src={specialtyImage(s.slug, true)}
-          alt={s.name}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-110"
-        />
+        {s.thumb || s.image ? (
+          <img
+            src={s.thumb || s.image}
+            alt={s.name}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-110"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-sky-soft to-sky">
+            <Icon className="h-14 w-14 text-brand/40" />
+          </div>
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/60 via-transparent to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-100" />
         <span
           className={`absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl shadow-md backdrop-blur ${
@@ -49,8 +56,11 @@ export function SpecialtyCard({ s, className = '', style }) {
 }
 
 export default function Specialties() {
+  const { specialties } = useSpecialties()
+  const categories = CATEGORIES.filter((c) => specialties.some((s) => s.category === c))
   const [active, setActive] = useState(CATEGORIES[0])
-  const items = SPECIALTY_CATALOG.filter((s) => s.category === active)
+  const current = categories.includes(active) ? active : categories[0]
+  const items = specialties.filter((s) => s.category === current)
 
   return (
     <section id="specialites" className="bg-slate-50/70 py-24">
@@ -62,10 +72,10 @@ export default function Specialties() {
 
         <div className="reveal mt-10 flex justify-center">
           <div role="tablist" className="inline-flex flex-wrap justify-center gap-1 rounded-full bg-white p-1.5 shadow-sm ring-1 ring-slate-100">
-            {CATEGORIES.map((c) => {
+            {categories.map((c) => {
               const Icon = CATEGORY_ICONS[c]
-              const isActive = active === c
-              const count = SPECIALTY_CATALOG.filter((s) => s.category === c).length
+              const isActive = current === c
+              const count = specialties.filter((s) => s.category === c).length
               return (
                 <button
                   key={c}
@@ -84,7 +94,7 @@ export default function Specialties() {
           </div>
         </div>
 
-        <div key={active} className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div key={current} className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.map((s, i) => (
             <SpecialtyCard key={s.slug} s={s} className="fade-up" style={{ animationDelay: `${i * 40}ms` }} />
           ))}

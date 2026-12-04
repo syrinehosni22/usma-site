@@ -15,7 +15,7 @@ export function Card({ className = '', children }) {
   return <div className={`rounded-2xl border border-slate-200/70 bg-white ${className}`}>{children}</div>
 }
 
-export function Drawer({ open, onClose, title, children, footer }) {
+export function Drawer({ open, onClose, title, children, footer, wide = false }) {
   useEffect(() => {
     if (!open) return
     const onKey = (e) => e.key === 'Escape' && onClose()
@@ -27,7 +27,7 @@ export function Drawer({ open, onClose, title, children, footer }) {
   return (
     <div className="fixed inset-0 z-50">
       <div className="absolute inset-0 bg-navy-dark/40 backdrop-blur-sm" onClick={onClose} />
-      <aside className="absolute right-0 top-0 flex h-full w-full max-w-lg flex-col bg-white shadow-2xl">
+      <aside className={`absolute right-0 top-0 flex h-full w-full flex-col bg-white shadow-2xl ${wide ? 'max-w-2xl' : 'max-w-lg'}`}>
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <h2 className="text-lg font-bold text-navy">{title}</h2>
           <button onClick={onClose} aria-label="Fermer" className="rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-navy">
