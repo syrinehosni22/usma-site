@@ -62,18 +62,21 @@ Les demandes sont enregistrées dans `DATA_DIR/db.json` **avant** l'envoi de l'e
 échoue, rien n'est perdu. ⚠️ Sur un hébergement dont le disque est effacé à chaque redéploiement,
 faites pointer `DATA_DIR` vers un disque persistant. Pensez à sauvegarder ce fichier régulièrement.
 
-## Pages spécialités
+## Spécialités (gérées depuis l'admin)
 
-Chaque spécialité a sa page : **`/specialites/<slug>`** (ex. `/specialites/fiv`, `/specialites/greffe-cheveux`).
-Elle présente une photo, une description, les interventions courantes, le parcours patient, les
-**témoignages validés pour cette spécialité** et un bouton de devis pré-rempli.
+`/admin` → **Spécialités** : créer, modifier, masquer, mettre en avant, réordonner et supprimer les
+spécialités, sans toucher au code.
 
-- Textes, interventions et liste des spécialités : `client/src/lib/specialties.js`
-- Photos : `client/public/images/specialites/<slug>.webp` (grande) et `<slug>-sm.webp` (vignette).
-  Photos actuelles : Pexels (licence libre, usage commercial autorisé). Pour mettre les photos de vos
-  cliniques partenaires, remplacez les fichiers en gardant le même nom.
-- Témoignages reçus hors du site (WhatsApp, email) : `/admin` → Avis clients → **Ajouter un témoignage**
-  (uniquement avec l'accord du patient).
+- **Photo** : cliquer ou glisser une image (JPG, PNG, WebP, AVIF, 10 Mo max, 1600 px de large conseillé).
+  Elle est recadrée et convertie automatiquement en WebP (grande image + vignette).
+- **Textes** : nom, catégorie, accroche, description, liste des interventions, icône.
+- Chaque spécialité visible a sa page **`/specialites/<slug>`** (photo, description, interventions,
+  parcours, témoignages validés de la spécialité, devis pré-rempli).
+- Renommer une spécialité garde l'ancien nom en mémoire : les avis déjà liés restent associés.
+- Au premier démarrage, la base est remplie avec les 31 spécialités d'origine
+  (`server/seed/specialties.json`, photos dans `client/public/images/specialites/`).
+- Les photos envoyées depuis l'admin sont stockées dans `DATA_DIR/uploads/` (à sauvegarder avec
+  `db.json`, sur un disque permanent).
 
 ## Personnalisation rapide
 

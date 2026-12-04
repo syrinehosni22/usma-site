@@ -4,8 +4,8 @@ import {
   Clock, Lock
 } from 'lucide-react'
 import { WhatsAppIcon } from './BrandIcons.jsx'
-import { whatsappLink, SPECIALTIES as specialties } from '../lib/config.js'
-import { specialtyBySlug } from '../lib/specialties.js'
+import { whatsappLink } from '../lib/config.js'
+import useSpecialties, { useSpecialtyNames } from '../lib/useSpecialties.js'
 
 
 const extraServices = [
@@ -42,11 +42,13 @@ export default function QuoteForm() {
   const [status, setStatus] = useState(null) // null | 'sending' | 'success' | 'error'
 
   // Pré-remplit l'intervention depuis une page spécialité (?specialite=slug#devis)
+  const specialties = useSpecialtyNames()
+  const { specialties: catalog } = useSpecialties()
   useEffect(() => {
     const slug = new URLSearchParams(window.location.search).get('specialite')
-    const sp = slug && specialtyBySlug(slug)
-    if (sp) setForm((f) => ({ ...f, specialty: sp.name }))
-  }, [])
+    const sp = slug && catalog.find((x) => x.slug === slug)
+    if (sp) setForm((f) => (f.specialty ? f : { ...f, specialty: sp.name }))
+  }, [catalog])
 
   const update = (e) => {
     const { name, value, type, checked } = e.target

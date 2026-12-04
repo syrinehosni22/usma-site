@@ -11,7 +11,7 @@ import { Stars } from '../components/Testimonials.jsx'
 import { SpecialtyCard } from '../components/Specialties.jsx'
 import { WhatsAppIcon } from '../components/BrandIcons.jsx'
 import { whatsappLink } from '../lib/config.js'
-import { SPECIALTY_CATALOG, specialtyBySlug, specialtyLabels, specialtyImage } from '../lib/specialties.js'
+import useSpecialties, { specialtyLabels } from '../lib/useSpecialties.js'
 import { specialtyIcon } from '../lib/specialtyIcons.js'
 import useReveal from '../lib/useReveal.js'
 
@@ -67,12 +67,14 @@ function ReviewCard({ r }) {
 }
 
 export default function SpecialtyPage({ slug }) {
-  const s = specialtyBySlug(slug)
+  const { specialties, loading } = useSpecialties()
+  const s = specialties.find((x) => x.slug === slug)
   const [reviews, setReviews] = useState({ count: 0, average: null, reviews: [] })
   const [reviewOpen, setReviewOpen] = useState(false)
   useReveal()
 
   useEffect(() => {
+    if (loading) return
     if (!s) {
       document.title = 'Spécialité introuvable — USMA Assistance'
       return
@@ -87,7 +89,16 @@ export default function SpecialtyPage({ slug }) {
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => d && setReviews(d))
       .catch(() => {})
-  }, [slug])
+  }, [slug, loading])
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white">
+        <Navbar />
+        <div className="grid min-h-[60vh] place-items-center text-slate-400">Chargement…</div>
+      </div>
+    )
+  }
 
   if (!s) {
     return (
@@ -100,7 +111,7 @@ export default function SpecialtyPage({ slug }) {
   }
 
   const Icon = specialtyIcon(s.icon)
-  const related = SPECIALTY_CATALOG.filter((x) => x.category === s.category && x.slug !== s.slug).slice(0, 3)
+  const related = specialties.filter((x) => x.category === s.category && x.slug !== s.slug).slice(0, 3)
   const quoteHref = `/?specialite=${s.slug}#devis`
   const waText = `Bonjour USMA, je souhaite obtenir un devis pour : ${s.name}.`
 
@@ -111,7 +122,7 @@ export default function SpecialtyPage({ slug }) {
       <main>
         {/* En-tête avec photo */}
         <section className="relative isolate overflow-hidden bg-navy-dark">
-          <img src={specialtyImage(s.slug)} alt={s.name} className="absolute inset-0 -z-20 h-full w-full object-cover" />
+          {s.image && <img src={s.image} alt={s.name} className="absolute inset-0 -z-20 h-full w-full object-cover" />}
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950/90 via-navy-950/60 to-navy-950/20" />
           <div className="container-x py-16 sm:py-24 lg:py-28">
             <nav aria-label="Fil d'Ariane" className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-white/70">
@@ -156,9 +167,10 @@ export default function SpecialtyPage({ slug }) {
             <div className="reveal">
               <span className="eyebrow">Présentation</span>
               <h2 className="section-title !text-3xl sm:!text-4xl">{s.name} en Tunisie</h2>
-              <p className="mt-6 text-[17px] leading-relaxed text-slate-600">{s.description}</p>
+              {s.description && <p className="mt-6 whitespace-pre-line text-[17px] leading-relaxed text-slate-600">{s.description}</p>}
             </div>
 
+            {s.procedures?.length > 0 && (
             <div className="reveal mt-12">
               <h3 className="flex items-center gap-2 text-xl font-bold text-navy">
                 <Stethoscope className="h-5 w-5 text-brand" /> Interventions et soins courants
@@ -179,6 +191,7 @@ export default function SpecialtyPage({ slug }) {
                 médecin après étude de votre dossier.
               </p>
             </div>
+            )}
           </div>
 
           {/* Carte « inclus » */}

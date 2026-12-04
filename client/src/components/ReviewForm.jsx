@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { X, Star, Send, Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
-import { SPECIALTIES } from '../lib/config.js'
+import { useSpecialtyNames } from '../lib/useSpecialties.js'
 
 const LABELS = ['', 'Décevant', 'Moyen', 'Bien', 'Très bien', 'Excellent']
 
@@ -8,6 +8,7 @@ const empty = { name: '', email: '', country: '', specialty: '', rating: 0, text
 
 export default function ReviewForm({ open, onClose, defaultSpecialty = '' }) {
   const [form, setForm] = useState(empty)
+  const SPECIALTIES = useSpecialtyNames()
   const [hover, setHover] = useState(0)
   const [status, setStatus] = useState(null) // null | sending | success | error
   const [error, setError] = useState('')

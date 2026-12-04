@@ -7,14 +7,19 @@ const crypto = require('crypto')
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data')
 const FILE = path.join(DATA_DIR, 'db.json')
 
-let db = { quotes: [], messages: [], reviews: [] }
+let db = { quotes: [], messages: [], reviews: [], specialties: [] }
 
 function load() {
   try {
     fs.mkdirSync(DATA_DIR, { recursive: true })
     if (fs.existsSync(FILE)) {
       const parsed = JSON.parse(fs.readFileSync(FILE, 'utf8'))
-      db = { quotes: parsed.quotes || [], messages: parsed.messages || [], reviews: parsed.reviews || [] }
+      db = {
+        quotes: parsed.quotes || [],
+        messages: parsed.messages || [],
+        reviews: parsed.reviews || [],
+        specialties: parsed.specialties || []
+      }
     }
   } catch (err) {
     console.error('[store] Lecture impossible, démarrage avec une base vide :', err.message)
@@ -76,5 +81,6 @@ module.exports = {
   quotes: collection('quotes'),
   messages: collection('messages'),
   reviews: collection('reviews'),
+  specialties: collection('specialties'),
   DATA_DIR
 }

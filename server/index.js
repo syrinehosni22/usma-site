@@ -7,6 +7,7 @@ const path = require('path')
 const nodemailer = require('nodemailer')
 const store = require('./store')
 const { loginHandler, requireAdmin } = require('./auth')
+const specialties = require('./specialties')
 
 const app = express()
 const PORT = process.env.PORT || 4000
@@ -260,6 +261,11 @@ app.post('/api/avis', async (req, res) => {
 
 app.post('/api/admin/login', loginHandler)
 
+// Spécialités (publiques + gestion admin)
+specialties.seedIfEmpty()
+app.use('/api/specialites', specialties.publicRouter)
+app.use('/api/admin/specialites', specialties.adminRouter)
+
 const admin = express.Router()
 admin.use(requireAdmin)
 
@@ -338,6 +344,9 @@ app.use('/api', (_req, res) => res.status(404).json({ error: 'Route inconnue.' }
 
 // ---------- Site React ----------
 const clientDist = path.join(__dirname, '..', 'client', 'dist')
+
+// Photos envoyées depuis l'admin
+app.use('/uploads', express.static(specialties.UPLOAD_ROOT, { maxAge: '30d', immutable: true }))
 
 app.use(express.static(clientDist))
 

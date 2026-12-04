@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-import { LayoutDashboard, FileText, Inbox, LogOut, RefreshCw, ExternalLink, Menu, X, Loader2, Star, ArrowRight, Plus } from 'lucide-react'
+import { LayoutDashboard, FileText, Inbox, LogOut, RefreshCw, ExternalLink, Menu, X, Loader2, Star, ArrowRight, Plus, Stethoscope } from 'lucide-react'
 import Login from './Login.jsx'
 import Overview from './Overview.jsx'
 import RequestList from './RequestList.jsx'
 import Details from './Details.jsx'
 import ReviewDetails from './ReviewDetails.jsx'
 import AddReview from './AddReview.jsx'
+import SpecialtiesAdmin from './SpecialtiesAdmin.jsx'
 import { api, getToken, setToken, AuthError } from './api.js'
 import { QUOTE_STATUSES, MESSAGE_STATUSES, REVIEW_STATUSES, fmtDate, downloadCSV } from './constants.js'
 
@@ -13,7 +14,8 @@ const NAV = [
   { key: 'overview', label: "Vue d'ensemble", icon: LayoutDashboard },
   { key: 'quotes', label: 'Demandes de devis', icon: FileText },
   { key: 'messages', label: 'Messages', icon: Inbox },
-  { key: 'reviews', label: 'Avis clients', icon: Star }
+  { key: 'reviews', label: 'Avis clients', icon: Star },
+  { key: 'specialties', label: 'Spécialités', icon: Stethoscope }
 ]
 
 const QUOTE_COLUMNS = [
@@ -307,6 +309,7 @@ export default function AdminApp() {
               emptyText="Les avis laissés par les patients depuis le site apparaîtront ici."
             />
           )}
+          {view === 'specialties' && <SpecialtiesAdmin onAuthError={logout} />}
         </main>
       </div>
 
