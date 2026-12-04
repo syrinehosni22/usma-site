@@ -30,13 +30,13 @@ const mobileMask = {
 
 export default function Hero() {
   return (
-    <section className="relative isolate overflow-hidden bg-navy">
-      {/* Fond bleu lumineux aux couleurs du logo (dégradé, sans flou) */}
+    <section className="relative isolate overflow-hidden bg-navy-dark">
+      {/* Lueur douce aux couleurs du logo (dégradé, sans flou) */}
       <div
         className="absolute inset-0 -z-20"
         style={{
           background:
-            'radial-gradient(70% 90% at 0% 0%, rgba(76,154,216,0.55) 0%, transparent 65%), linear-gradient(105deg, #2A62A8 0%, #22508F 40%, #1B4378 70%, #173A6A 100%)'
+            'radial-gradient(60% 80% at 0% 0%, rgba(42,123,192,0.35) 0%, transparent 60%), radial-gradient(50% 60% at 60% 100%, rgba(23,58,106,0.9) 0%, transparent 70%)'
         }}
         aria-hidden="true"
       />
@@ -74,7 +74,7 @@ export default function Hero() {
             <span>Confort assuré</span>
           </p>
 
-          <p className="mt-6 text-base leading-relaxed text-white/90 sm:text-lg">
+          <p className="mt-6 text-base leading-relaxed text-white/80 sm:text-lg">
             L'Union des Services Médicaux et d'Assistance vous accompagne dans le choix des
             meilleures cliniques, hôpitaux et médecins. Notre mission&nbsp;: garantir à chacun des
             soins de haute qualité dans un cadre sûr et confortable.
@@ -96,7 +96,7 @@ export default function Hero() {
 
           <div className="mt-10 flex flex-wrap gap-3">
             {badges.map(({ icon: Icon, label }) => (
-              <div key={label} className="flex items-center gap-2.5 rounded-full bg-white/10 px-4 py-2 text-sm font-medium text-white ring-1 ring-white/15">
+              <div key={label} className="flex items-center gap-2.5 rounded-full bg-white/[0.07] px-4 py-2 text-sm font-medium text-white ring-1 ring-white/15">
                 <Icon className="h-4 w-4 text-sky" />
                 {label}
               </div>
