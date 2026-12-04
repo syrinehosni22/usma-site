@@ -35,6 +35,10 @@ Adresse : **`/admin`** (ex. `https://votre-site.com/admin`).
 - Demandes de devis et messages : recherche, filtres par statut, export CSV (Excel)
 - Fiche détaillée : WhatsApp / email / appel en un clic, changement de statut, notes internes, suppression
 - Statuts devis : Nouveau → En cours → Devis envoyé → Confirmé / Annulé
+- **Avis clients** : les patients laissent un avis (note 1–5 + texte) depuis la section « Avis » du site.
+  Chaque avis arrive « À valider » dans `/admin` → Avis clients, et n'apparaît sur le site qu'après
+  avoir cliqué sur **Publier**. L'email du patient n'est jamais publié. Anti-spam : champ piège +
+  3 avis maximum par heure et par adresse IP.
 
 ### Variables d'environnement du serveur
 

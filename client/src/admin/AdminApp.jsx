@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
-import { LayoutDashboard, FileText, Inbox, LogOut, RefreshCw, ExternalLink, Menu, X, Loader2 } from 'lucide-react'
+import { LayoutDashboard, FileText, Inbox, LogOut, RefreshCw, ExternalLink, Menu, X, Loader2, Star, ArrowRight } from 'lucide-react'
 import Login from './Login.jsx'
 import Overview from './Overview.jsx'
 import RequestList from './RequestList.jsx'
 import Details from './Details.jsx'
+import ReviewDetails from './ReviewDetails.jsx'
 import { api, getToken, setToken, AuthError } from './api.js'
-import { QUOTE_STATUSES, MESSAGE_STATUSES, fmtDate, downloadCSV } from './constants.js'
+import { QUOTE_STATUSES, MESSAGE_STATUSES, REVIEW_STATUSES, fmtDate, downloadCSV } from './constants.js'
 
 const NAV = [
   { key: 'overview', label: "Vue d'ensemble", icon: LayoutDashboard },
   { key: 'quotes', label: 'Demandes de devis', icon: FileText },
-  { key: 'messages', label: 'Messages', icon: Inbox }
+  { key: 'messages', label: 'Messages', icon: Inbox },
+  { key: 'reviews', label: 'Avis clients', icon: Star }
 ]
 
 const QUOTE_COLUMNS = [
@@ -18,6 +20,12 @@ const QUOTE_COLUMNS = [
   { label: 'Intervention', get: (r) => r.specialty },
   { label: 'Pays', get: (r) => r.country },
   { label: 'Téléphone', get: (r) => r.phone }
+]
+const REVIEW_COLUMNS = [
+  { label: 'Nom', get: (r) => r.name },
+  { label: 'Avis', get: (r) => r.text?.slice(0, 80) },
+  { label: 'Note', get: (r) => '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating) },
+  { label: 'Pays', get: (r) => r.country }
 ]
 const MESSAGE_COLUMNS = [
   { label: 'Nom', get: (r) => r.name },
@@ -30,6 +38,8 @@ export default function AdminApp() {
   const [view, setView] = useState('overview')
   const [quotes, setQuotes] = useState([])
   const [messages, setMessages] = useState([])
+  const [reviews, setReviews] = useState([])
+  const [reviewFilter, setReviewFilter] = useState('en_attente')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [quoteFilter, setQuoteFilter] = useState('all')
@@ -69,9 +79,10 @@ export default function AdminApp() {
     () =>
       handle(async () => {
         setLoading(true)
-        const [q, m] = await Promise.all([api('/quotes'), api('/messages')])
+        const [q, m, r] = await Promise.all([api('/quotes'), api('/messages'), api('/reviews')])
         setQuotes(q)
         setMessages(m)
+        setReviews(r)
         setLastSync(new Date())
       }).finally(() => setLoading(false)),
     [handle]
@@ -90,14 +101,14 @@ export default function AdminApp() {
   const update = (kind) => (id, patch) =>
     handle(async () => {
       const updated = await api(`/${kind}/${id}`, { method: 'PATCH', body: patch })
-      const set = kind === 'quotes' ? setQuotes : setMessages
+      const set = { quotes: setQuotes, messages: setMessages, reviews: setReviews }[kind]
       set((list) => list.map((x) => (x.id === id ? updated : x)))
     })
 
   const remove = (kind) => (id) =>
     handle(async () => {
       await api(`/${kind}/${id}`, { method: 'DELETE' })
-      const set = kind === 'quotes' ? setQuotes : setMessages
+      const set = { quotes: setQuotes, messages: setMessages, reviews: setReviews }[kind]
       set((list) => list.filter((x) => x.id !== id))
       setOpen(null)
     })
@@ -109,6 +120,7 @@ export default function AdminApp() {
     if (m?.status === 'nouveau') update('messages')(id, { status: 'lu' })
   }
   const openQuote = (id) => setOpen({ kind: 'quote', id })
+  const openReview = (id) => setOpen({ kind: 'review', id })
 
   const goTo = (v, filter) => {
     setView(v)
@@ -144,13 +156,27 @@ export default function AdminApp() {
       { label: 'Notes', get: (r) => r.notes }
     ])
 
+  const exportReviews = (rows) =>
+    downloadCSV(`avis-usma-${new Date().toISOString().slice(0, 10)}.csv`, rows, [
+      { label: 'Date', get: (r) => fmtDate(r.createdAt) },
+      { label: 'Nom', get: (r) => r.name },
+      { label: 'Email', get: (r) => r.email },
+      { label: 'Pays', get: (r) => r.country },
+      { label: 'Intervention', get: (r) => r.specialty },
+      { label: 'Note', get: (r) => r.rating },
+      { label: 'Avis', get: (r) => r.text },
+      { label: 'Statut', get: (r) => REVIEW_STATUSES[r.status]?.label },
+      { label: 'Notes', get: (r) => r.notes }
+    ])
+
   const badges = {
     quotes: quotes.filter((q) => q.status === 'nouveau').length,
-    messages: messages.filter((m) => m.status === 'nouveau').length
+    messages: messages.filter((m) => m.status === 'nouveau').length,
+    reviews: reviews.filter((r) => r.status === 'en_attente').length
   }
   const current = NAV.find((n) => n.key === view)
   const openItem =
-    open && (open.kind === 'quote' ? quotes : messages).find((x) => x.id === open.id)
+    open && { quote: quotes, message: messages, review: reviews }[open.kind].find((x) => x.id === open.id)
 
   const sidebar = (
     <nav className="flex h-full flex-col bg-navy-dark px-4 py-6 text-white">
@@ -218,6 +244,18 @@ export default function AdminApp() {
         <main className="px-5 py-8 sm:px-8">
           {error && <p className="mb-6 rounded-xl bg-accent-soft px-4 py-3 text-sm text-accent">{error}</p>}
 
+          {view === 'overview' && badges.reviews > 0 && (
+            <button
+              onClick={() => { setReviewFilter('en_attente'); goTo('reviews') }}
+              className="mb-6 flex w-full items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-left text-sm text-amber-800 transition hover:bg-amber-100"
+            >
+              <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
+              <span className="flex-1">
+                <strong>{badges.reviews} avis client{badges.reviews > 1 ? 's' : ''}</strong> en attente de validation
+              </span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          )}
           {view === 'overview' && (
             <Overview quotes={quotes} messages={messages} goTo={goTo} openQuote={openQuote} openMessage={openMessage} />
           )}
@@ -247,10 +285,31 @@ export default function AdminApp() {
               emptyText="Les messages envoyés depuis le formulaire de contact apparaîtront ici."
             />
           )}
+          {view === 'reviews' && (
+            <RequestList
+              items={reviews}
+              statuses={REVIEW_STATUSES}
+              filter={reviewFilter}
+              setFilter={setReviewFilter}
+              onOpen={openReview}
+              columns={REVIEW_COLUMNS}
+              searchKeys={['name', 'email', 'country', 'specialty', 'text', 'notes']}
+              onExport={exportReviews}
+              emptyText="Les avis laissés par les patients depuis le site apparaîtront ici."
+            />
+          )}
         </main>
       </div>
 
-      {openItem && (
+      {openItem && open.kind === 'review' && (
+        <ReviewDetails
+          item={openItem}
+          onClose={() => setOpen(null)}
+          onUpdate={update('reviews')}
+          onDelete={remove('reviews')}
+        />
+      )}
+      {openItem && open.kind !== 'review' && (
         <Details
           item={openItem}
           kind={open.kind}

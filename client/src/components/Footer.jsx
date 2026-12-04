@@ -10,6 +10,7 @@ const columns = [
       { label: 'Nos services', href: '#services' },
       { label: 'Nos valeurs', href: '#values' },
       { label: 'Nos partenariats', href: '#partenariats' },
+      { label: 'Avis de nos patients', href: '#avis' },
       { label: 'Demander un devis', href: '#devis' }
     ]
   },

@@ -9,3 +9,21 @@ export const CONTACT = {
 
 export const whatsappLink = (text = "Bonjour USMA, je souhaite obtenir des informations sur vos services.") =>
   `https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent(text)}`
+
+// Types d'intervention proposés dans les formulaires (devis, avis)
+export const SPECIALTIES = [
+  'Chirurgie esthétique / plastique',
+  'Greffe de cheveux',
+  'Dentisterie esthétique',
+  'Chirurgie orthopédique',
+  'Chirurgie cardiovasculaire',
+  'Chirurgie viscérale & digestive',
+  'Neurochirurgie',
+  'Ophtalmologie',
+  'ORL',
+  'Urologie',
+  'Gynécologie-obstétrique',
+  'FIV — Fécondation in vitro',
+  'Bilan / check-up médical',
+  'Autre'
+]

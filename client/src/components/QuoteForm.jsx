@@ -4,24 +4,8 @@ import {
   Clock, Lock
 } from 'lucide-react'
 import { WhatsAppIcon } from './BrandIcons.jsx'
-import { whatsappLink } from '../lib/config.js'
+import { whatsappLink, SPECIALTIES as specialties } from '../lib/config.js'
 
-const specialties = [
-  'Chirurgie esthétique / plastique',
-  'Greffe de cheveux',
-  'Dentisterie esthétique',
-  'Chirurgie orthopédique',
-  'Chirurgie cardiovasculaire',
-  'Chirurgie viscérale & digestive',
-  'Neurochirurgie',
-  'Ophtalmologie',
-  'ORL',
-  'Urologie',
-  'Gynécologie-obstétrique',
-  'FIV — Fécondation in vitro',
-  'Bilan / check-up médical',
-  'Autre'
-]
 
 const extraServices = [
   'Hébergement',

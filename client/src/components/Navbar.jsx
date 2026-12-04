@@ -8,6 +8,7 @@ const links = [
   { label: 'Valeurs', href: '#values' },
   { label: 'Spécialités', href: '#specialites' },
   { label: 'Partenariats', href: '#partenariats' },
+  { label: 'Avis', href: '#avis' },
   { label: 'Contact', href: '#contact' }
 ]
 
