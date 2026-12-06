@@ -4,6 +4,7 @@ import {
   Clock, Lock
 } from 'lucide-react'
 import { WhatsAppIcon } from './BrandIcons.jsx'
+import { track } from '../lib/metaPixel.js'
 import { whatsappLink, SPECIALTIES as specialties } from '../lib/config.js'
 import { specialtyBySlug } from '../lib/specialties.js'
 
@@ -70,6 +71,7 @@ export default function QuoteForm() {
       })
       if (!res.ok) throw new Error('Request failed')
       setStatus('success')
+      track('Lead')
       setForm(empty)
     } catch {
       setStatus('error')

@@ -75,6 +75,24 @@ Elle présente une photo, une description, les interventions courantes, le parco
 - Témoignages reçus hors du site (WhatsApp, email) : `/admin` → Avis clients → **Ajouter un témoignage**
   (uniquement avec l'accord du patient).
 
+## Pixel Meta (Facebook / Instagram)
+
+Le pixel USMA (**2508303909700391**) est déjà configuré dans `client/src/lib/metaPixel.js` : rien à faire
+chez l'hébergeur. Pour utiliser un autre pixel, définissez `VITE_META_PIXEL_ID` (voir `client/.env.example`)
+avant `npm run build`. Vérification : extension Chrome « Meta Pixel Helper » ou « Tester les événements » de Meta.
+
+Événements envoyés (site public uniquement, jamais dans `/admin`) :
+
+| Événement | Quand |
+| --- | --- |
+| `PageView` | à chaque page |
+| `ViewContent` | ouverture d'une page spécialité |
+| `Lead` | demande de devis envoyée avec succès |
+| `Contact` | message de contact envoyé, clic sur WhatsApp ou sur le téléphone |
+
+Aucune donnée médicale (spécialité, intervention) ni personnelle (nom, email, téléphone) n'est transmise
+à Meta, conformément à ses règles sur les données de santé.
+
 ## Personnalisation rapide
 
 - Coordonnées (téléphone, numéro WhatsApp, email, adresse) : `client/src/lib/config.js`

@@ -14,6 +14,7 @@ import { whatsappLink } from '../lib/config.js'
 import { SPECIALTY_CATALOG, specialtyBySlug, specialtyLabels, specialtyImage } from '../lib/specialties.js'
 import { specialtyIcon } from '../lib/specialtyIcons.js'
 import useReveal from '../lib/useReveal.js'
+import { track } from '../lib/metaPixel.js'
 
 const INCLUDED = [
   { icon: Video, title: 'Avis médical à distance', text: 'Votre dossier est étudié par un spécialiste avant votre départ.' },
@@ -78,6 +79,7 @@ export default function SpecialtyPage({ slug }) {
       return
     }
     document.title = `${s.name} en Tunisie — USMA Assistance`
+    track('ViewContent')
     const meta = document.querySelector('meta[name="description"]')
     if (meta) meta.setAttribute('content', `${s.name} en Tunisie avec USMA Assistance : ${s.tagline} Devis gratuit sous 24 à 48 h.`)
     window.scrollTo(0, 0)
