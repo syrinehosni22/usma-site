@@ -1,12 +1,14 @@
 // Pixel Meta (Facebook / Instagram)
-// L'identifiant se règle avec la variable VITE_META_PIXEL_ID (voir client/.env.example).
-// Sans identifiant, rien n'est chargé.
+// Identifiant du pixel USMA ci-dessous. La variable VITE_META_PIXEL_ID (client/.env.example)
+// permet d'en utiliser un autre sans modifier le code.
 //
 // Pour respecter les règles de Meta sur les données de santé, aucun détail médical
 // (intervention, spécialité) ni donnée personnelle (nom, email, téléphone) n'est envoyé :
 // seulement le nom de l'événement.
 
-export const PIXEL_ID = (import.meta.env.VITE_META_PIXEL_ID || '').trim()
+const DEFAULT_PIXEL_ID = '2508303909700391'
+
+export const PIXEL_ID = (import.meta.env.VITE_META_PIXEL_ID || DEFAULT_PIXEL_ID).trim()
 
 let started = false
 

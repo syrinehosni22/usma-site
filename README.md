@@ -77,13 +77,9 @@ Elle présente une photo, une description, les interventions courantes, le parco
 
 ## Pixel Meta (Facebook / Instagram)
 
-1. Récupérez l'identifiant du pixel : Meta Business Suite → Gestionnaire d'événements → Sources de données
-   (un nombre d'environ 15 à 16 chiffres).
-2. Définissez la variable **`VITE_META_PIXEL_ID`** :
-   - en local : copiez `client/.env.example` en `client/.env` et collez l'identifiant ;
-   - chez l'hébergeur : ajoutez la variable dans « Environment variables », puis relancez le déploiement
-     (elle est lue au moment de `npm run build`).
-3. Vérifiez avec l'extension Chrome « Meta Pixel Helper » ou l'outil « Tester les événements » de Meta.
+Le pixel USMA (**2508303909700391**) est déjà configuré dans `client/src/lib/metaPixel.js` : rien à faire
+chez l'hébergeur. Pour utiliser un autre pixel, définissez `VITE_META_PIXEL_ID` (voir `client/.env.example`)
+avant `npm run build`. Vérification : extension Chrome « Meta Pixel Helper » ou « Tester les événements » de Meta.
 
 Événements envoyés (site public uniquement, jamais dans `/admin`) :
 
