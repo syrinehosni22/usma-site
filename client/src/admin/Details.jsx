@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Mail, Phone, Trash2, Save, Loader2, Check } from 'lucide-react'
+import { Mail, Phone, Trash2, Save, Loader2, Check, UserPlus } from 'lucide-react'
 import { WhatsAppIcon } from '../components/BrandIcons.jsx'
 import { Drawer, Field } from './ui.jsx'
 import { QUOTE_STATUSES, MESSAGE_STATUSES, fmtDate, waLink } from './constants.js'
 
 // Panneau de détail commun (devis ou message)
-export default function Details({ item, kind, onClose, onUpdate, onDelete }) {
+export default function Details({ item, kind, onClose, onUpdate, onDelete, onCreateClient }) {
   const [notes, setNotes] = useState('')
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -53,6 +53,11 @@ export default function Details({ item, kind, onClose, onUpdate, onDelete }) {
           <p className="text-2xl font-extrabold text-navy">{item.name}</p>
           <p className="mt-1 text-sm text-slate-500">Reçu le {fmtDate(item.createdAt)}</p>
         </div>
+        {onCreateClient && (
+          <button onClick={() => onCreateClient(item)} className="btn shrink-0 border border-slate-200 !px-3 !py-2 text-xs text-slate-600 hover:border-navy hover:text-navy" title="Créer une fiche de suivi pour ce patient">
+            <UserPlus className="h-4 w-4" /> Fiche client
+          </button>
+        )}
       </div>
 
       {/* Actions rapides */}

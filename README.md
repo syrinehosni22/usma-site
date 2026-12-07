@@ -39,6 +39,36 @@ Adresse : **`/admin`** (ex. `https://votre-site.com/admin`).
   Chaque avis arrive « À valider » dans `/admin` → Avis clients, et n'apparaît sur le site qu'après
   avoir cliqué sur **Publier**. L'email du patient n'est jamais publié. Anti-spam : champ piège +
   3 avis maximum par heure et par adresse IP.
+- **Suivi clients** : une fiche par patient pris en charge, avec nom, prénom, nationalité, un champ
+  libre « État de suivi » et un statut (**En cours** par défaut → En attente / Terminé / Annulé).
+  Recherche, filtres par statut, export CSV. Depuis une demande de devis, le bouton **Fiche client**
+  crée la fiche pré-remplie (nom, pays, téléphone, email, intervention).
+
+## Base de données (MongoDB)
+
+Toutes les données (devis, messages, avis, spécialités, suivi clients) sont enregistrées dans
+**MongoDB**. Par défaut, le serveur se connecte à une base locale : `mongodb://127.0.0.1:27017/usma`.
+
+1. Installez **MongoDB Community Server** : https://www.mongodb.com/try/download/community
+   (Windows/macOS : installeur ; Ubuntu : paquet `mongodb-org`), et laissez le service démarré.
+2. (Optionnel) Installez **MongoDB Compass** pour consulter et modifier les données visuellement.
+3. Démarrez le serveur (`npm run dev` ou `npm start`) : la base `usma` et ses collections
+   (`quotes`, `messages`, `reviews`, `specialties`, `clients`) sont créées automatiquement.
+
+Si MongoDB n'est pas joignable, le serveur s'arrête avec un message clair.
+
+**Migration automatique** : si un ancien fichier `DATA_DIR/db.json` existe, son contenu est importé
+une seule fois dans MongoDB au démarrage, puis le fichier est renommé `db.json.importe-AAAA-MM-JJ`
+(conservé comme copie de sécurité).
+
+**Sauvegarde / restauration** (outils « MongoDB Database Tools ») :
+
+```bash
+mongodump --uri="mongodb://127.0.0.1:27017/usma" --out=sauvegarde-$(date +%F)
+mongorestore --uri="mongodb://127.0.0.1:27017/usma" sauvegarde-AAAA-MM-JJ/usma
+```
+
+Pour une base hébergée (ex. MongoDB Atlas), mettez son adresse dans `MONGODB_URI`.
 
 ### Variables d'environnement du serveur
 
@@ -54,26 +84,30 @@ cp server/.env.example server/.env
 | --- | --- |
 | `ADMIN_PASSWORD` | **Obligatoire** pour activer `/admin` (choisissez un mot de passe long) |
 | `ADMIN_SECRET` | Optionnel : clé de signature des sessions (sinon dérivée du mot de passe) |
-| `DATA_DIR` | Optionnel : dossier où sont enregistrées les demandes (défaut `server/data/`) |
+| `MONGODB_URI` | Adresse MongoDB (défaut `mongodb://127.0.0.1:27017/usma`) |
+| `DATA_DIR` | Optionnel : dossier des photos envoyées depuis l'admin (défaut `server/data/`) |
 | `EMAIL_USER` / `EMAIL_PASSWORD` | Compte Gmail + mot de passe d'application pour les notifications |
 | `NOTIFY_EMAIL` | Optionnel : adresse qui reçoit les notifications (défaut usmaennasr@gmail.com) |
 
-Les demandes sont enregistrées dans `DATA_DIR/db.json` **avant** l'envoi de l'email : même si l'email
+Les demandes sont enregistrées dans MongoDB **avant** l'envoi de l'email : même si l'email
 échoue, rien n'est perdu. ⚠️ Sur un hébergement dont le disque est effacé à chaque redéploiement,
-faites pointer `DATA_DIR` vers un disque persistant. Pensez à sauvegarder ce fichier régulièrement.
+faites pointer `DATA_DIR` (photos) vers un disque persistant.
 
-## Pages spécialités
+## Spécialités (gérées depuis l'admin)
 
-Chaque spécialité a sa page : **`/specialites/<slug>`** (ex. `/specialites/fiv`, `/specialites/greffe-cheveux`).
-Elle présente une photo, une description, les interventions courantes, le parcours patient, les
-**témoignages validés pour cette spécialité** et un bouton de devis pré-rempli.
+`/admin` → **Spécialités** : créer, modifier, masquer, mettre en avant, réordonner et supprimer les
+spécialités, sans toucher au code.
 
-- Textes, interventions et liste des spécialités : `client/src/lib/specialties.js`
-- Photos : `client/public/images/specialites/<slug>.webp` (grande) et `<slug>-sm.webp` (vignette).
-  Photos actuelles : Pexels (licence libre, usage commercial autorisé). Pour mettre les photos de vos
-  cliniques partenaires, remplacez les fichiers en gardant le même nom.
-- Témoignages reçus hors du site (WhatsApp, email) : `/admin` → Avis clients → **Ajouter un témoignage**
-  (uniquement avec l'accord du patient).
+- **Photo** : cliquer ou glisser une image (JPG, PNG, WebP, AVIF, 10 Mo max, 1600 px de large conseillé).
+  Elle est recadrée et convertie automatiquement en WebP (grande image + vignette).
+- **Textes** : nom, catégorie, accroche, description, liste des interventions, icône.
+- Chaque spécialité visible a sa page **`/specialites/<slug>`** (photo, description, interventions,
+  parcours, témoignages validés de la spécialité, devis pré-rempli).
+- Renommer une spécialité garde l'ancien nom en mémoire : les avis déjà liés restent associés.
+- Au premier démarrage, la base est remplie avec les 31 spécialités d'origine
+  (`server/seed/specialties.json`, photos dans `client/public/images/specialites/`).
+- Les photos envoyées depuis l'admin sont stockées dans `DATA_DIR/uploads/` (à sauvegarder avec
+  la base MongoDB, sur un disque permanent).
 
 ## Pixel Meta (Facebook / Instagram)
 
@@ -103,8 +137,7 @@ Aucune donnée médicale (spécialité, intervention) ni personnelle (nom, email
 ## Stack
 
 - **Client** : React 18 + Vite + Tailwind CSS + icônes lucide-react
-- **Serveur** : Node.js + Express (sert le build du client + une route API `/api/contact`, stockage
-  en mémoire — pas de base de données dans cette version)
+- **Serveur** : Node.js + Express (sert le build du client + l'API) + **MongoDB** (pilote officiel)
 
 ## Installation
 

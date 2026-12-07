@@ -36,3 +36,18 @@ export async function login(password) {
   setToken(data.token)
   return data
 }
+
+// Envoi d'un fichier (photo) vers l'API admin
+export async function apiUpload(path, file, field = 'image') {
+  const body = new FormData()
+  body.append(field, file)
+  const res = await fetch(`/api/admin${path}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${getToken() || ''}` },
+    body
+  })
+  const data = await res.json().catch(() => ({}))
+  if (res.status === 401) throw new AuthError(data.error || 'Session expirée')
+  if (!res.ok) throw new Error(data.error || "Échec de l'envoi")
+  return data
+}
