@@ -1,4 +1,4 @@
-import { ArrowRight, Stethoscope, Clock, Hospital, HeartHandshake } from 'lucide-react'
+import { ArrowRight, Stethoscope, Clock, Hospital } from 'lucide-react'
 import { WhatsAppIcon } from './BrandIcons.jsx'
 import { whatsappLink } from '../lib/config.js'
 
@@ -8,28 +8,61 @@ const badges = [
   { icon: Stethoscope, label: 'Médecins qualifiés' }
 ]
 
+const stats = [
+  ['20+', 'ans'],
+  ['10K+', 'patients'],
+  ['20+', 'pays']
+]
+
+// Fondu de la photo vers le bleu de la bannière (à gauche et en bas)
+const desktopMask = {
+  WebkitMaskImage:
+    'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 18%, #000 38%), linear-gradient(to top, transparent 0%, #000 22%)',
+  WebkitMaskComposite: 'source-in',
+  maskImage:
+    'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 18%, #000 38%), linear-gradient(to top, transparent 0%, #000 22%)',
+  maskComposite: 'intersect'
+}
+const mobileMask = {
+  WebkitMaskImage: 'linear-gradient(to bottom, #000 55%, transparent 100%)',
+  maskImage: 'linear-gradient(to bottom, #000 55%, transparent 100%)'
+}
+
 export default function Hero() {
   return (
     <section className="relative isolate overflow-hidden bg-navy-dark">
-      <img
-        src="/usma-main-img.png"
-        alt=""
-        className="absolute inset-0 -z-20 h-full w-full object-cover"
+      {/* Lueur douce aux couleurs du logo (dégradé, sans flou) */}
+      <div
+        className="absolute inset-0 -z-20"
+        style={{
+          background:
+            'radial-gradient(60% 80% at 0% 0%, rgba(42,123,192,0.35) 0%, transparent 60%), radial-gradient(50% 60% at 60% 100%, rgba(23,58,106,0.9) 0%, transparent 70%)'
+        }}
+        aria-hidden="true"
       />
-      {/* Voile très léger, juste derrière le texte, pour garder la lisibilité */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950/75 via-navy-950/30 to-transparent max-lg:from-navy-950/70 max-lg:via-navy-950/50 max-lg:to-navy-950/40" />
 
-      <div className="container-x grid items-center gap-12 py-20 lg:grid-cols-[1.25fr,1fr] lg:py-28">
-        <div className="[text-shadow:0_2px_16px_rgba(6,19,42,0.45)]">
-          <span className="eyebrow-light">
-            Bienvenue à USMA Assistance
-          </span>
+      {/* Photo — ordinateur : moitié droite, fondue dans le design */}
+      <div className="absolute inset-y-0 right-0 -z-10 hidden w-[54%] lg:block" aria-hidden="true">
+        <img
+          src="/images/banniere-main.webp"
+          alt=""
+          className="h-full w-full object-cover object-[35%_center]"
+          style={desktopMask}
+        />
+      </div>
+
+      {/* Photo — mobile : en haut, fondue vers le bas */}
+      <div className="relative h-72 sm:h-96 lg:hidden" aria-hidden="true">
+        <img src="/images/banniere-main.webp" alt="" className="h-full w-full object-cover object-[30%_18%]" style={mobileMask} />
+      </div>
+
+      <div className="container-x relative grid items-center pb-24 pt-2 lg:min-h-[640px] lg:grid-cols-2 lg:py-28">
+        <div className="max-w-xl">
+          <span className="eyebrow-light">Bienvenue à USMA Assistance</span>
 
           <h1 className="mt-6 text-5xl font-extrabold leading-[1.02] tracking-tight text-white sm:text-6xl lg:text-7xl">
             Se soigner en{' '}
-            <span className="bg-gradient-to-r from-sky to-white bg-clip-text text-transparent">
-              Tunisie
-            </span>
+            <span className="bg-gradient-to-r from-sky to-white bg-clip-text text-transparent">Tunisie</span>
             <span className="text-accent">.</span>
           </h1>
 
@@ -41,7 +74,7 @@ export default function Hero() {
             <span>Confort assuré</span>
           </p>
 
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
+          <p className="mt-6 text-base leading-relaxed text-white/80 sm:text-lg">
             L'Union des Services Médicaux et d'Assistance vous accompagne dans le choix des
             meilleures cliniques, hôpitaux et médecins. Notre mission&nbsp;: garantir à chacun des
             soins de haute qualité dans un cadre sûr et confortable.
@@ -63,10 +96,7 @@ export default function Hero() {
 
           <div className="mt-10 flex flex-wrap gap-3">
             {badges.map(({ icon: Icon, label }) => (
-              <div
-                key={label}
-                className="flex items-center gap-2.5 rounded-full bg-white/10 px-4 py-2 text-sm font-medium text-white ring-1 ring-white/15 backdrop-blur"
-              >
+              <div key={label} className="flex items-center gap-2.5 rounded-full bg-white/[0.07] px-4 py-2 text-sm font-medium text-white ring-1 ring-white/15">
                 <Icon className="h-4 w-4 text-sky" />
                 {label}
               </div>
@@ -74,40 +104,25 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Carte flottante */}
-        <div className="relative hidden lg:block">
-          <div className="animate-float rounded-3xl bg-white/10 p-8 ring-1 ring-white/20 backdrop-blur-xl">
-            <div className="flex items-center gap-4">
-              <img src="/logo-usma.png" alt="" className="h-16 w-16 rounded-full ring-4 ring-white/20" />
-              <div>
-                <p className="text-lg font-bold text-white">USMA Assistance</p>
-                <p className="text-sm text-sky">Depuis 1999 à vos côtés</p>
-              </div>
-            </div>
+        {/* Cartes posées sur la photo (fond plein, sans effet flou) */}
+        <div className="relative hidden h-full lg:block">
+          <div className="absolute right-0 top-4 flex items-center gap-2.5 rounded-full bg-white px-4 py-2.5 shadow-xl">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+            </span>
+            <span className="text-sm font-semibold text-navy">Assistance 24h/24 — 7j/7</span>
+          </div>
 
-            <div className="mt-8 grid grid-cols-3 gap-3 text-center">
-              {[
-                ['20+', 'Ans'],
-                ['10K+', 'Patients'],
-                ['20+', 'Pays']
-              ].map(([v, l]) => (
-                <div key={l} className="rounded-2xl bg-white/10 py-4">
-                  <p className="text-2xl font-extrabold text-white">{v}</p>
-                  <p className="text-xs text-white/70">{l}</p>
+          <div className="absolute bottom-0 right-6 flex items-center gap-5 rounded-2xl bg-white p-4 pr-6 shadow-2xl">
+            <img src="/logo-usma.png" alt="" className="h-14 w-14 rounded-full" />
+            <div className="flex divide-x divide-slate-200">
+              {stats.map(([v, l]) => (
+                <div key={l} className="px-4 first:pl-0 last:pr-0">
+                  <p className="text-2xl font-extrabold leading-none text-navy">{v}</p>
+                  <p className="mt-1 text-xs text-slate-500">{l}</p>
                 </div>
               ))}
-            </div>
-
-            <div className="mt-6 rounded-2xl bg-white p-5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                <HeartHandshake className="h-5 w-5" />
-              </span>
-              <p className="mt-3 text-sm font-semibold text-navy">
-                Un accompagnement de A à Z, de votre arrivée à votre retour.
-              </p>
-              <p className="mt-1 text-xs text-slate-500">
-                Équipe médicale et paramédicale disponible 24h/24 — 7j/7
-              </p>
             </div>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { MapPin, Phone, Mail, Clock, Send, Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
+import { track } from '../lib/metaPixel.js'
 import SectionHeader from './SectionHeader.jsx'
 import { WhatsAppIcon } from './BrandIcons.jsx'
 import { CONTACT, whatsappLink } from '../lib/config.js'
@@ -30,6 +31,7 @@ export default function Contact() {
       })
       if (!res.ok) throw new Error('Request failed')
       setStatus('success')
+      track('Contact', { method: 'formulaire' })
       setForm(empty)
     } catch {
       setStatus('error')
