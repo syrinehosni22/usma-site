@@ -2,10 +2,13 @@
 require('dotenv').config({ path: require('path').join(__dirname, '.env'), quiet: true })
 
 const express = require('express')
+// Transmet les erreurs des routes async au gestionnaire d'erreurs d'Express
+require('express-async-errors')
 const cors = require('cors')
 const path = require('path')
 const nodemailer = require('nodemailer')
-const store = require('./store')
+const db = require('./db')
+const { runMigrations } = require('./migrate')
 const { loginHandler, requireAdmin } = require('./auth')
 const specialties = require('./specialties')
 
@@ -54,7 +57,7 @@ app.post('/api/contact', async (req, res) => {
     return res.status(400).json({ error: 'name, email et message sont requis.' })
   }
 
-  const entry = await store.messages.insert({
+  const entry = await db.messages.insert({
     name,
     email,
     phone: clean(b.phone, 40),
@@ -107,7 +110,7 @@ app.post('/api/devis', async (req, res) => {
     return res.status(400).json({ error: 'name, email, phone, specialty et consent sont requis.' })
   }
 
-  const entry = await store.quotes.insert({
+  const entry = await db.quotes.insert({
     name,
     email,
     phone,
@@ -185,8 +188,8 @@ const publicReview = (r) => ({
   createdAt: r.createdAt
 })
 
-app.get('/api/avis', (req, res) => {
-  let approved = store.reviews.all().filter((r) => r.status === 'approuve')
+app.get('/api/avis', async (req, res) => {
+  let approved = await db.reviews.all({ status: 'approuve' })
 
   // Filtre optionnel par spécialité : ?specialty=Nom|Ancien libellé|...
   if (req.query.specialty) {
@@ -222,7 +225,7 @@ app.post('/api/avis', async (req, res) => {
     return res.status(429).json({ error: 'Trop d’avis envoyés. Réessayez plus tard.' })
   }
 
-  const entry = await store.reviews.insert({
+  const entry = await db.reviews.insert({
     name,
     email: clean(b.email, 160),
     country: clean(b.country, 80),
@@ -262,7 +265,6 @@ app.post('/api/avis', async (req, res) => {
 app.post('/api/admin/login', loginHandler)
 
 // Spécialités (publiques + gestion admin)
-specialties.seedIfEmpty()
 app.use('/api/specialites', specialties.publicRouter)
 app.use('/api/admin/specialites', specialties.adminRouter)
 
@@ -271,9 +273,9 @@ admin.use(requireAdmin)
 
 admin.get('/session', (_req, res) => res.json({ ok: true }))
 
-admin.get('/quotes', (_req, res) => res.json(store.quotes.all()))
-admin.get('/messages', (_req, res) => res.json(store.messages.all()))
-admin.get('/reviews', (_req, res) => res.json(store.reviews.all()))
+admin.get('/quotes', async (_req, res) => res.json(await db.quotes.all()))
+admin.get('/messages', async (_req, res) => res.json(await db.messages.all()))
+admin.get('/reviews', async (_req, res) => res.json(await db.reviews.all()))
 
 function patchRoute(collection, statuses) {
   return async (req, res) => {
@@ -296,10 +298,10 @@ function deleteRoute(collection) {
   }
 }
 
-admin.patch('/quotes/:id', patchRoute(store.quotes, QUOTE_STATUSES))
-admin.delete('/quotes/:id', deleteRoute(store.quotes))
-admin.patch('/messages/:id', patchRoute(store.messages, MESSAGE_STATUSES))
-admin.delete('/messages/:id', deleteRoute(store.messages))
+admin.patch('/quotes/:id', patchRoute(db.quotes, QUOTE_STATUSES))
+admin.delete('/quotes/:id', deleteRoute(db.quotes))
+admin.patch('/messages/:id', patchRoute(db.messages, MESSAGE_STATUSES))
+admin.delete('/messages/:id', deleteRoute(db.messages))
 // Ajout manuel d'un témoignage reçu par WhatsApp, email, etc. (avec l'accord du patient)
 admin.post('/reviews', async (req, res) => {
   const b = req.body || {}
@@ -316,7 +318,7 @@ admin.post('/reviews', async (req, res) => {
   let createdAt
   if (b.date && /^\d{4}-\d{2}-\d{2}$/.test(b.date)) createdAt = new Date(`${b.date}T12:00:00Z`).toISOString()
 
-  const entry = await store.reviews.insert({
+  const entry = await db.reviews.insert({
     name,
     email: clean(b.email, 160),
     country: clean(b.country, 80),
@@ -330,13 +332,64 @@ admin.post('/reviews', async (req, res) => {
   })
   res.status(201).json(entry)
 })
-admin.patch('/reviews/:id', patchRoute(store.reviews, REVIEW_STATUSES))
-admin.delete('/reviews/:id', deleteRoute(store.reviews))
+admin.patch('/reviews/:id', patchRoute(db.reviews, REVIEW_STATUSES))
+admin.delete('/reviews/:id', deleteRoute(db.reviews))
+
+// ---------- Suivi clients ----------
+const CLIENT_STATUSES = ['en_cours', 'en_attente', 'termine', 'annule']
+
+// Valide les champs d'une fiche client. « partial » : seuls les champs envoyés sont vérifiés (modification)
+function clientFields(b, partial) {
+  const out = {}
+  const errors = []
+  for (const [key, max, label] of [
+    ['nom', 80, 'Nom'],
+    ['prenom', 80, 'Prénom'],
+    ['nationalite', 80, 'Nationalité']
+  ]) {
+    if (partial && b[key] === undefined) continue
+    const v = clean(b[key], max)
+    if (!v) errors.push(`${label} : champ obligatoire.`)
+    else out[key] = v
+  }
+  if (!partial || b.suivi !== undefined) out.suivi = clean(b.suivi, 5000) || ''
+  if (!partial || b.statut !== undefined) {
+    const statut = b.statut === undefined || b.statut === '' ? 'en_cours' : b.statut
+    if (!CLIENT_STATUSES.includes(statut)) errors.push('Statut invalide.')
+    else out.statut = statut
+  }
+  for (const [key, max] of [['telephone', 40], ['email', 160], ['intervention', 120]]) {
+    if (!partial || b[key] !== undefined) out[key] = clean(b[key], max) || ''
+  }
+  if (!partial && b.quoteId) out.quoteId = clean(b.quoteId, 40)
+  return { out, errors }
+}
+
+admin.get('/clients', async (_req, res) => res.json(await db.clients.all()))
+admin.post('/clients', async (req, res) => {
+  const { out, errors } = clientFields(req.body || {}, false)
+  if (errors.length) return res.status(400).json({ error: errors.join(' ') })
+  res.status(201).json(await db.clients.insert(out))
+})
+admin.patch('/clients/:id', async (req, res) => {
+  const { out, errors } = clientFields(req.body || {}, true)
+  if (errors.length) return res.status(400).json({ error: errors.join(' ') })
+  const item = await db.clients.update(req.params.id, out)
+  if (!item) return res.status(404).json({ error: 'Introuvable.' })
+  res.json(item)
+})
+admin.delete('/clients/:id', deleteRoute(db.clients))
 
 app.use('/api/admin', admin)
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' })
+})
+
+// Erreurs inattendues (ex. base de données indisponible)
+app.use('/api', (err, _req, res, _next) => {
+  console.error('[api]', err)
+  res.status(500).json({ error: 'Erreur serveur. Réessayez dans un instant.' })
 })
 
 // Toute autre route /api inconnue
@@ -354,10 +407,26 @@ app.get('*', (_req, res) => {
   res.sendFile(path.join(clientDist, 'index.html'))
 })
 
-app.listen(PORT, () => {
-  console.log(`USMA server running on http://localhost:${PORT}`)
-  console.log(`Données enregistrées dans : ${store.DATA_DIR}`)
-  if (!process.env.ADMIN_PASSWORD) {
-    console.warn('[admin] ADMIN_PASSWORD non défini : le tableau de bord /admin est désactivé.')
+async function start() {
+  try {
+    await db.connect()
+  } catch (err) {
+    console.error(`\n[MongoDB] Connexion impossible à ${db.safeUri()}`)
+    console.error('  → Vérifiez que MongoDB est installé et démarré, ou corrigez MONGODB_URI dans server/.env')
+    console.error(`  Détail : ${err.message}\n`)
+    process.exit(1)
   }
-})
+  await runMigrations()
+  app.listen(PORT, () => {
+    console.log(`USMA server running on http://localhost:${PORT}`)
+    console.log(`Base MongoDB : ${db.safeUri()}`)
+    console.log(`Photos enregistrées dans : ${db.DATA_DIR}`)
+    if (!process.env.ADMIN_PASSWORD) {
+      console.warn('[admin] ADMIN_PASSWORD non défini : le tableau de bord /admin est désactivé.')
+    }
+  })
+}
+
+if (require.main === module) start()
+
+module.exports = { app, start }

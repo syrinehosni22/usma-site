@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { LayoutDashboard, FileText, Inbox, LogOut, RefreshCw, ExternalLink, Menu, X, Loader2, Star, ArrowRight, Plus, Stethoscope } from 'lucide-react'
+import { LayoutDashboard, FileText, Inbox, LogOut, RefreshCw, ExternalLink, Menu, X, Loader2, Star, ArrowRight, Plus, Stethoscope, Users } from 'lucide-react'
 import Login from './Login.jsx'
 import Overview from './Overview.jsx'
 import RequestList from './RequestList.jsx'
@@ -7,6 +7,7 @@ import Details from './Details.jsx'
 import ReviewDetails from './ReviewDetails.jsx'
 import AddReview from './AddReview.jsx'
 import SpecialtiesAdmin from './SpecialtiesAdmin.jsx'
+import ClientsAdmin from './ClientsAdmin.jsx'
 import { api, getToken, setToken, AuthError } from './api.js'
 import { QUOTE_STATUSES, MESSAGE_STATUSES, REVIEW_STATUSES, fmtDate, downloadCSV } from './constants.js'
 
@@ -14,6 +15,7 @@ const NAV = [
   { key: 'overview', label: "Vue d'ensemble", icon: LayoutDashboard },
   { key: 'quotes', label: 'Demandes de devis', icon: FileText },
   { key: 'messages', label: 'Messages', icon: Inbox },
+  { key: 'clients', label: 'Suivi clients', icon: Users },
   { key: 'reviews', label: 'Avis clients', icon: Star },
   { key: 'specialties', label: 'Spécialités', icon: Stethoscope }
 ]
@@ -51,6 +53,8 @@ export default function AdminApp() {
   const [open, setOpen] = useState(null) // { kind, id }
   const [menu, setMenu] = useState(false)
   const [lastSync, setLastSync] = useState(null)
+  const [clientDraft, setClientDraft] = useState(null)
+  const clearDraft = useCallback(() => setClientDraft(null), [])
 
   useEffect(() => {
     document.title = 'Admin — USMA Assistance'
@@ -310,6 +314,7 @@ export default function AdminApp() {
             />
           )}
           {view === 'specialties' && <SpecialtiesAdmin onAuthError={logout} />}
+          {view === 'clients' && <ClientsAdmin onAuthError={logout} draft={clientDraft} clearDraft={clearDraft} />}
         </main>
       </div>
 
@@ -342,6 +347,26 @@ export default function AdminApp() {
           onClose={() => setOpen(null)}
           onUpdate={update(open.kind === 'quote' ? 'quotes' : 'messages')}
           onDelete={remove(open.kind === 'quote' ? 'quotes' : 'messages')}
+          onCreateClient={
+            open.kind === 'quote'
+              ? (q) => {
+                  // Le nom saisi dans le devis est découpé : dernier mot = nom, le reste = prénom
+                  const parts = String(q.name || '').trim().split(/\s+/)
+                  const nom = parts.length > 1 ? parts.pop() : parts[0] || ''
+                  setClientDraft({
+                    nom,
+                    prenom: parts.join(' '),
+                    nationalite: q.country || '',
+                    telephone: q.phone || '',
+                    email: q.email || '',
+                    intervention: q.specialty || '',
+                    quoteId: q.id
+                  })
+                  setOpen(null)
+                  goTo('clients')
+                }
+              : undefined
+          }
         />
       )}
     </div>

@@ -5,7 +5,7 @@ const fs = require('fs')
 const crypto = require('crypto')
 const multer = require('multer')
 const sharp = require('sharp')
-const store = require('./store')
+const db = require('./db')
 const { requireAdmin } = require('./auth')
 
 const CATEGORIES = ['Chirurgie', 'Médecine', 'Esthétique', 'Biologie & imagerie']
@@ -15,19 +15,8 @@ const ICONS = [
   'Syringe', 'Wand2', 'Scissors', 'Leaf', 'TestTube', 'ScanLine', 'Microscope', 'Sparkles'
 ]
 
-const UPLOAD_DIR = path.join(store.DATA_DIR, 'uploads', 'specialites')
+const UPLOAD_DIR = path.join(db.DATA_DIR, 'uploads', 'specialites')
 fs.mkdirSync(UPLOAD_DIR, { recursive: true })
-
-// ---------- Contenu de départ ----------
-// Au premier démarrage, la base est remplie avec les 31 spécialités d'origine.
-function seedIfEmpty() {
-  if (store.specialties.all().length > 0) return
-  const seed = require('./seed/specialties.json')
-  ;(async () => {
-    for (const s of seed) await store.specialties.insert({ ...s })
-    console.log(`[specialites] ${seed.length} spécialités initiales importées`)
-  })()
-}
 
 // ---------- Utilitaires ----------
 const clean = (v, max) => (v == null ? '' : String(v).trim().slice(0, max))
@@ -41,15 +30,15 @@ const slugify = (str) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 60) || 'specialite'
 
-function uniqueSlug(base, exceptId) {
-  const taken = new Set(store.specialties.all().filter((s) => s.id !== exceptId).map((s) => s.slug))
+async function uniqueSlug(base, exceptId) {
+  const taken = new Set((await db.specialties.all()).filter((s) => s.id !== exceptId).map((s) => s.slug))
   let slug = base
   let i = 2
   while (taken.has(slug)) slug = `${base}-${i++}`
   return slug
 }
 
-const sorted = () => store.specialties.all().sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+const sorted = () => db.specialties.all({}, { order: 1, createdAt: 1 })
 
 // Champs modifiables + validation
 function sanitize(body, partial = false) {
@@ -139,13 +128,14 @@ const publicFields = (s) => ({
 
 const publicRouter = express.Router()
 
-publicRouter.get('/', (_req, res) => {
+publicRouter.get('/', async (_req, res) => {
   res.set('Cache-Control', 'no-cache')
-  res.json(sorted().filter((s) => s.visible !== false).map(publicFields))
+  res.json((await sorted()).filter((s) => s.visible !== false).map(publicFields))
 })
 
-publicRouter.get('/:slug', (req, res) => {
-  const s = store.specialties.all().find((x) => x.slug === req.params.slug && x.visible !== false)
+publicRouter.get('/:slug', async (req, res) => {
+  const s = await db.specialties.findOne({ slug: String(req.params.slug) })
+  if (s && s.visible === false) return res.status(404).json({ error: 'Spécialité introuvable.' })
   if (!s) return res.status(404).json({ error: 'Spécialité introuvable.' })
   res.json(publicFields(s))
 })
@@ -154,34 +144,34 @@ publicRouter.get('/:slug', (req, res) => {
 const adminRouter = express.Router()
 adminRouter.use(requireAdmin)
 
-adminRouter.get('/', (_req, res) => res.json(sorted()))
+adminRouter.get('/', async (_req, res) => res.json(await sorted()))
 
 adminRouter.post('/', async (req, res) => {
   const { data, errors } = sanitize(req.body || {})
   if (errors.length) return res.status(400).json({ error: errors.join(' ') })
-  const all = sorted()
-  data.slug = uniqueSlug(data.slug || slugify(data.name))
+  const all = await sorted()
+  data.slug = await uniqueSlug(data.slug || slugify(data.name))
   data.order = all.length ? (all[all.length - 1].order ?? all.length) + 1 : 0
   data.aliases = data.aliases || []
   data.image = null
   data.thumb = null
-  const created = await store.specialties.insert(data)
+  const created = await db.specialties.insert(data)
   res.status(201).json(created)
 })
 
 adminRouter.patch('/:id', async (req, res) => {
-  const current = store.specialties.get(req.params.id)
+  const current = await db.specialties.get(req.params.id)
   if (!current) return res.status(404).json({ error: 'Introuvable.' })
   const { data, errors } = sanitize(req.body || {}, true)
   if (errors.length) return res.status(400).json({ error: errors.join(' ') })
-  if (data.slug) data.slug = uniqueSlug(data.slug, current.id)
+  if (data.slug) data.slug = await uniqueSlug(data.slug, current.id)
   // Garde l'ancien nom comme alias pour que les avis déjà liés restent associés
   if (data.name && data.name !== current.name) {
     const aliases = new Set([...(current.aliases || []), current.name])
     aliases.delete(data.name)
     data.aliases = [...aliases].slice(0, 10)
   }
-  const updated = await store.specialties.update(current.id, data)
+  const updated = await db.specialties.update(current.id, data)
   res.json(updated)
 })
 
@@ -189,9 +179,9 @@ adminRouter.patch('/:id', async (req, res) => {
 adminRouter.post('/reorder', async (req, res) => {
   const ids = Array.isArray(req.body?.ids) ? req.body.ids : []
   for (let i = 0; i < ids.length; i++) {
-    if (store.specialties.get(ids[i])) await store.specialties.update(ids[i], { order: i })
+    await db.specialties.update(String(ids[i]), { order: i })
   }
-  res.json(sorted())
+  res.json(await sorted())
 })
 
 adminRouter.post('/:id/image', (req, res) => {
@@ -200,14 +190,14 @@ adminRouter.post('/:id/image', (req, res) => {
       const msg = err.code === 'LIMIT_FILE_SIZE' ? 'Image trop lourde (10 Mo maximum).' : err.message
       return res.status(400).json({ error: msg })
     }
-    const current = store.specialties.get(req.params.id)
+    const current = await db.specialties.get(req.params.id)
     if (!current) return res.status(404).json({ error: 'Introuvable.' })
     if (!req.file) return res.status(400).json({ error: 'Aucune image reçue.' })
     try {
       const urls = await processImage(req.file.buffer, current.id)
       deleteUploaded(current.image)
       deleteUploaded(current.thumb)
-      const updated = await store.specialties.update(current.id, urls)
+      const updated = await db.specialties.update(current.id, urls)
       res.json(updated)
     } catch (e) {
       console.error('[specialites] Traitement image :', e.message)
@@ -217,21 +207,21 @@ adminRouter.post('/:id/image', (req, res) => {
 })
 
 adminRouter.delete('/:id/image', async (req, res) => {
-  const current = store.specialties.get(req.params.id)
+  const current = await db.specialties.get(req.params.id)
   if (!current) return res.status(404).json({ error: 'Introuvable.' })
   deleteUploaded(current.image)
   deleteUploaded(current.thumb)
-  const updated = await store.specialties.update(current.id, { image: null, thumb: null })
+  const updated = await db.specialties.update(current.id, { image: null, thumb: null })
   res.json(updated)
 })
 
 adminRouter.delete('/:id', async (req, res) => {
-  const current = store.specialties.get(req.params.id)
+  const current = await db.specialties.get(req.params.id)
   if (!current) return res.status(404).json({ error: 'Introuvable.' })
   deleteUploaded(current.image)
   deleteUploaded(current.thumb)
-  await store.specialties.remove(current.id)
+  await db.specialties.remove(current.id)
   res.json({ ok: true })
 })
 
-module.exports = { publicRouter, adminRouter, seedIfEmpty, UPLOAD_ROOT: path.join(store.DATA_DIR, 'uploads') }
+module.exports = { publicRouter, adminRouter, UPLOAD_ROOT: path.join(db.DATA_DIR, 'uploads') }

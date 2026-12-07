@@ -18,6 +18,13 @@ export const REVIEW_STATUSES = {
   refuse: { label: 'Refusé', dot: 'bg-slate-400', chip: 'bg-slate-100 text-slate-500' }
 }
 
+export const CLIENT_STATUSES = {
+  en_cours: { label: 'En cours', dot: 'bg-brand', chip: 'bg-sky-soft text-brand' },
+  en_attente: { label: 'En attente', dot: 'bg-amber-500', chip: 'bg-amber-50 text-amber-700' },
+  termine: { label: 'Terminé', dot: 'bg-emerald-500', chip: 'bg-emerald-50 text-emerald-700' },
+  annule: { label: 'Annulé', dot: 'bg-slate-400', chip: 'bg-slate-100 text-slate-500' }
+}
+
 export const fmtDate = (iso, withTime = true) =>
   new Date(iso).toLocaleString('fr-FR', {
     day: '2-digit', month: 'short', year: 'numeric',
