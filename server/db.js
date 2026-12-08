@@ -1,7 +1,8 @@
 // Base de données MongoDB (pilote officiel « mongodb »)
 // Adresse : variable MONGODB_URI (par défaut : MongoDB local, base « usma »)
 //
-// Collections : quotes (devis), messages, reviews (avis), specialties (spécialités), clients (suivi clients)
+// Collections : quotes (devis), messages, reviews (avis), specialties (spécialités), clients (suivi clients),
+// countries (pays partenaires du « Réseau international »)
 // Chaque document est renvoyé à l'API avec un champ « id » (texte) à la place de « _id ».
 const path = require('path')
 const { MongoClient, ObjectId } = require('mongodb')
@@ -10,7 +11,7 @@ const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/usma'
 // Dossier des fichiers (photos envoyées depuis l'admin, ancien fichier db.json)
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data')
 
-const COLLECTIONS = ['quotes', 'messages', 'reviews', 'specialties', 'clients']
+const COLLECTIONS = ['quotes', 'messages', 'reviews', 'specialties', 'clients', 'countries']
 
 let client = null
 let database = null
@@ -97,7 +98,8 @@ async function ensureIndexes() {
     ['specialties', { order: 1 }],
     ['clients', { createdAt: -1 }],
     ['clients', { statut: 1 }],
-    ['clients', { nom: 1, prenom: 1 }]
+    ['clients', { nom: 1, prenom: 1 }],
+    ['countries', { order: 1 }]
   ]
   for (const [name, keys, opts] of idx) await database.collection(name).createIndex(keys, opts || {})
 }
