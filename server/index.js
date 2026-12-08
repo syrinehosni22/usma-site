@@ -11,6 +11,7 @@ const db = require('./db')
 const { runMigrations } = require('./migrate')
 const { loginHandler, requireAdmin } = require('./auth')
 const specialties = require('./specialties')
+const countries = require('./countries')
 
 const app = express()
 const PORT = process.env.PORT || 4000
@@ -267,6 +268,9 @@ app.post('/api/admin/login', loginHandler)
 // Spécialités (publiques + gestion admin)
 app.use('/api/specialites', specialties.publicRouter)
 app.use('/api/admin/specialites', specialties.adminRouter)
+// Pays partenaires (Réseau international)
+app.use('/api/pays', countries.publicRouter)
+app.use('/api/admin/pays', countries.adminRouter)
 
 const admin = express.Router()
 admin.use(requireAdmin)

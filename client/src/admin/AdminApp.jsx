@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { LayoutDashboard, FileText, Inbox, LogOut, RefreshCw, ExternalLink, Menu, X, Loader2, Star, ArrowRight, Plus, Stethoscope, Users } from 'lucide-react'
+import { LayoutDashboard, FileText, Inbox, LogOut, RefreshCw, ExternalLink, Menu, X, Loader2, Star, ArrowRight, Plus, Stethoscope, Users, Globe } from 'lucide-react'
 import Login from './Login.jsx'
 import Overview from './Overview.jsx'
 import RequestList from './RequestList.jsx'
@@ -8,6 +8,7 @@ import ReviewDetails from './ReviewDetails.jsx'
 import AddReview from './AddReview.jsx'
 import SpecialtiesAdmin from './SpecialtiesAdmin.jsx'
 import ClientsAdmin from './ClientsAdmin.jsx'
+import CountriesAdmin from './CountriesAdmin.jsx'
 import { api, getToken, setToken, AuthError } from './api.js'
 import { QUOTE_STATUSES, MESSAGE_STATUSES, REVIEW_STATUSES, fmtDate, downloadCSV } from './constants.js'
 
@@ -17,7 +18,8 @@ const NAV = [
   { key: 'messages', label: 'Messages', icon: Inbox },
   { key: 'clients', label: 'Suivi clients', icon: Users },
   { key: 'reviews', label: 'Avis clients', icon: Star },
-  { key: 'specialties', label: 'Spécialités', icon: Stethoscope }
+  { key: 'specialties', label: 'Spécialités', icon: Stethoscope },
+  { key: 'countries', label: 'Pays partenaires', icon: Globe }
 ]
 
 const QUOTE_COLUMNS = [
@@ -314,6 +316,7 @@ export default function AdminApp() {
             />
           )}
           {view === 'specialties' && <SpecialtiesAdmin onAuthError={logout} />}
+          {view === 'countries' && <CountriesAdmin onAuthError={logout} />}
           {view === 'clients' && <ClientsAdmin onAuthError={logout} draft={clientDraft} clearDraft={clearDraft} />}
         </main>
       </div>

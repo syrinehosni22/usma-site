@@ -1,0 +1,11 @@
+[
+  { "name": "Guinée", "desc": "Coopération médicale internationale", "image": "/images/guinee-clinique.jpeg", "visible": true, "order": 0 },
+  { "name": "Côte d'Ivoire", "desc": "Partenariat clinique et formation médicale", "image": null, "visible": true, "order": 1 },
+  { "name": "Gabon", "desc": "Partenariat clinique et formation médicale", "image": "/images/gabon-clinique.jpeg", "visible": true, "order": 2 },
+  { "name": "Nigeria", "desc": "Partenariat clinique et formation médicale", "image": "/images/nigeria-clinique.avif", "visible": true, "order": 3 },
+  { "name": "Burkina Faso", "desc": "Coopération médicale internationale", "image": "/images/burkina-faso-clinique.jpeg", "visible": true, "order": 4 },
+  { "name": "Tchad", "desc": "Coopération médicale internationale", "image": null, "visible": true, "order": 5 },
+  { "name": "Mauritanie", "desc": "Partenariat clinique et formation médicale", "image": null, "visible": true, "order": 6 },
+  { "name": "Mali", "desc": "Partenariat clinique et formation médicale", "image": "/images/mali-clinique.png", "visible": true, "order": 7 },
+  { "name": "Cameroun", "desc": "Coopération médicale internationale", "image": "https://images.unsplash.com/photo-1666214280391-8ff5bd3c0bf0?q=80&w=1000&auto=format&fit=crop", "visible": true, "order": 8 }
+]

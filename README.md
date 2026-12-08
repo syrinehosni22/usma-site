@@ -44,6 +44,11 @@ Adresse : **`/admin`** (ex. `https://votre-site.com/admin`).
   Recherche, filtres par statut, export CSV. Depuis une demande de devis, le bouton **Fiche client**
   crée la fiche pré-remplie (nom, pays, téléphone, email, intervention).
 
+- **Pays partenaires** : liste des pays de la section « Réseau international » du site. L'admin
+  ajoute, renomme, masque, supprime, change la photo et **trie** les pays (flèches ↑ ↓) ; le site suit
+  cet ordre. Liste initiale : Guinée, Côte d'Ivoire, Gabon, Nigeria, Burkina Faso, Tchad, Mauritanie,
+  Mali, Cameroun. Un pays sans photo s'affiche sur un fond aux couleurs USMA.
+
 ## Base de données (MongoDB)
 
 Toutes les données (devis, messages, avis, spécialités, suivi clients) sont enregistrées dans
@@ -53,7 +58,7 @@ Toutes les données (devis, messages, avis, spécialités, suivi clients) sont e
    (Windows/macOS : installeur ; Ubuntu : paquet `mongodb-org`), et laissez le service démarré.
 2. (Optionnel) Installez **MongoDB Compass** pour consulter et modifier les données visuellement.
 3. Démarrez le serveur (`npm run dev` ou `npm start`) : la base `usma` et ses collections
-   (`quotes`, `messages`, `reviews`, `specialties`, `clients`) sont créées automatiquement.
+   (`quotes`, `messages`, `reviews`, `specialties`, `clients`, `countries`) sont créées automatiquement.
 
 Si MongoDB n'est pas joignable, le serveur s'arrête avec un message clair.
 

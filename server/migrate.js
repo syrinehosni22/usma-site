@@ -36,6 +36,13 @@ async function importLegacyFile() {
   console.log(`[migration] Ancien fichier importé dans MongoDB (${report.join(' · ') || 'vide'}). Copie gardée : ${done}`)
 }
 
+async function seedCountries() {
+  if ((await db.countries.count()) > 0) return
+  const seed = require('./seed/countries.json')
+  await db.countries.insertMany(seed)
+  console.log(`[migration] ${seed.length} pays partenaires initiaux ajoutés`)
+}
+
 async function seedSpecialties() {
   if ((await db.specialties.count()) > 0) return
   const seed = require('./seed/specialties.json')
@@ -46,6 +53,7 @@ async function seedSpecialties() {
 async function runMigrations() {
   await importLegacyFile()
   await seedSpecialties()
+  await seedCountries()
 }
 
 module.exports = { runMigrations }
